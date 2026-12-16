@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שימי לספקים</title>
+<meta name="description" content="מכינות, תנועות נוער ועמותות מזמינות כל שבוע לינה, חולצות, מאבטחים וסדנאות. שימי מביא לך את הבקשות, ואתה משלם רק על עבודה שהכסף שלה כבר אצלך.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f6f3ec; --card:#fffdf8; --ink:#1b1a17; --muted:#5f5d56; --accent:#0e7a6d; --accent-ink:#fff; --soft:#e3f1ee; --warn:#b4531b; --line:#e2ddd1; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121311; --card:#1c1d1a; --ink:#f1efe8; --muted:#a9a79f; --accent:#34d1bd; --accent-ink:#0c1412; --soft:#16302c; --warn:#f0a06a; --line:#2f302b; } }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:18px/1.65 "Rubik", system-ui, sans-serif; }
+  a { color:inherit; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 16px; }
+  section { padding:64px 0; }
+  h1 { font-size:clamp(32px, 5.5vw, 54px); line-height:1.12; font-weight:800; margin:0 0 18px; letter-spacing:-.5px; }
+  h2 { font-size:clamp(26px, 3.8vw, 38px); line-height:1.2; font-weight:800; margin:0 0 14px; }
+  h3 { font-size:20px; margin:0 0 6px; }
+  p { margin:0 0 14px; }
+  .muted { color:var(--muted); }
+  .eyebrow { display:inline-block; background:var(--soft); color:var(--accent); font-weight:700; font-size:14px; padding:6px 12px; border-radius:999px; margin-bottom:18px; }
+  .btn { display:inline-block; background:var(--accent); color:var(--accent-ink); text-decoration:none; font-weight:700; padding:15px 26px; border-radius:12px; border:0; font:inherit; font-weight:700; cursor:pointer; }
+  .btn.ghost { background:transparent; color:var(--ink); border:1.5px solid var(--line); }
+  header { padding:18px 0; }
+  header .wrap { display:flex; justify-content:space-between; align-items:center; }
+  .logo { font-weight:800; font-size:26px; }
+  .logo span { color:var(--accent); }
+  .hero { padding-top:28px; }
+  .hero .lead { font-size:21px; color:var(--muted); max-width:640px; }
+  .cta-row { display:flex; gap:12px; flex-wrap:wrap; margin:26px 0 18px; }
+  .trust { display:flex; gap:10px 22px; flex-wrap:wrap; color:var(--muted); font-size:15px; }
+  .trust b { color:var(--ink); }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:16px; margin-top:28px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px; }
+  .card .ico { font-size:28px; margin-bottom:8px; }
+  .pain li { margin-bottom:12px; padding-right:4px; }
+  .pain { list-style:none; padding:0; margin:22px 0 0; display:grid; gap:12px; }
+  .pain li { background:var(--card); border:1px solid var(--line); border-right:4px solid var(--warn); border-radius:12px; padding:14px 16px; margin:0; }
+  .money { background:var(--card); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .big { font-size:clamp(30px, 5vw, 48px); font-weight:800; line-height:1.15; }
+  .big em { font-style:normal; color:var(--accent); }
+  .calc { background:var(--bg); border:1px solid var(--line); border-radius:16px; padding:22px; margin-top:26px; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .tab { border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:8px 14px; font:inherit; font-size:15px; cursor:pointer; }
+  .tab[aria-pressed="true"] { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  .calc input[type=range] { width:100%; accent-color:var(--accent); }
+  .split { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .split > div { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .split .n { font-size:30px; font-weight:800; }
+  .split .you .n { color:var(--accent); }
+  .note { font-size:14px; color:var(--muted); margin-top:10px; }
+  table { width:100%; border-collapse:collapse; margin-top:26px; background:var(--card); border-radius:14px; overflow:hidden; border:1px solid var(--line); font-size:16px; }
+  th, td { padding:13px 14px; text-align:right; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:var(--soft); font-weight:700; }
+  td.good { color:var(--accent); font-weight:700; }
+  .steps { counter-reset:s; display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:16px; margin-top:26px; }
+  .step { counter-increment:s; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px; }
+  .step::before { content:counter(s); display:inline-grid; place-items:center; width:36px; height:36px; border-radius:50%; background:var(--accent); color:var(--accent-ink); font-weight:800; margin-bottom:10px; }
+  .rules { list-style:none; padding:0; display:grid; gap:10px; margin:20px 0 0; }
+  .rules li::before { content:"✓  "; color:var(--accent); font-weight:800; }
+  .story { background:var(--soft); border-radius:18px; padding:28px; }
+  .offer { border:2px dashed var(--accent); border-radius:16px; padding:20px; margin-top:22px; background:var(--card); }
+  details.faq { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:10px; }
+  details.faq summary { font-weight:700; cursor:pointer; }
+  details.faq p { margin:10px 0 0; color:var(--muted); }
+  form { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:24px; display:grid; gap:16px; margin-top:24px; }
+  label, legend { font-weight:600; display:block; margin-bottom:6px; }
+  fieldset { border:0; padding:0; margin:0; }
+  input[type=text], input[type=tel], input[type=email], textarea { width:100%; padding:12px; border:1.5px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink); font:inherit; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(165px, 1fr)); gap:6px 12px; }
+  .grid label, .check { font-weight:400; display:flex; gap:8px; align-items:flex-start; margin:0; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  details.more { border:1px dashed var(--line); border-radius:12px; padding:12px 14px; }
+  details.more summary { cursor:pointer; font-weight:600; }
+  .hidden { display:none; }
+  .docs { display:grid; gap:10px; }
+  .docs label { font-weight:500; font-size:16px; }
+  .docs input[type=file] { display:block; margin-top:4px; font:inherit; font-size:15px; max-width:100%; }
+  .error { color:var(--warn); font-weight:600; margin:0; }
+  .btn[disabled] { opacity:.6; cursor:wait; }
+  footer { padding:34px 0 90px; color:var(--muted); font-size:14px; text-align:center; }
+  .sticky { position:fixed; bottom:0; left:0; right:0; padding:10px 16px; background:color-mix(in srgb, var(--bg) 92%, transparent); border-top:1px solid var(--line); display:none; }
+  .sticky .btn { width:100%; text-align:center; }
+  .sticky[hidden] { display:none; }
+  @media (max-width:640px) { section { padding:46px 0; } .row2, .split { grid-template-columns:1fr; } .sticky { display:block; } .hero .lead { font-size:19px; } }
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <div class="logo">שימי<span>.</span></div>
+  <a class="btn ghost" href="#join">להצטרפות</a>
+</div></header>
+
+<!-- HERO -->
+<section class="hero"><div class="wrap">
+  <span class="eyebrow">לספקים של מכינות, תנועות נוער ועמותות</span>
+  <h1>מכינות מזמינות כל שבוע לינה, חולצות, מאבטחים וסדנאות.<br>כמה מהן הזמינו ממך?</h1>
+  <p class="lead">רכזים כותבים לשימי מה הם צריכים, ושימי שולח את הבקשה לספקים המתאימים. אתה מקבל בקשה מוכנה, עם תאריכים, מקום וכמות, ומחליט אם לתת מחיר. <b>לא סגרת? לא שילמת שקל.</b></p>
+  <div class="cta-row">
+    <a class="btn" href="#join">כן, תביאו לי בקשות</a>
+    <a class="btn ghost" href="#money">כמה זה עולה לי?</a>
+  </div>
+  <div class="trust"><span><b>0 ₪</b> דמי הצטרפות</span><span><b>0 ₪</b> מנוי</span><span>משלמים <b>רק אחרי</b> שהכסף נכנס לך</span><span>הרשמה ב-<b>3 דקות</b></span></div>
+</div></section>
+
+<!-- PAIN -->
+<section><div class="wrap">
+  <h2>אתה מכיר את זה</h2>
+  <ul class="pain">
+    <li>שילמת החודש על פרסום. כמה מזה הפך לעבודה אמיתית?</li>
+    <li>ימים שהצוות ישב בבית, או מיטות שנשארו ריקות, ובאותו שבוע מכינה במרחק חצי שעה חיפשה בדיוק אותך.</li>
+    <li>רכז שמבקש הצעת מחיר ונעלם, ואתה לא יודע אם בכלל השוו אותך למישהו.</li>
+    <li>עמותה שמבקשת "טופס הקמת ספק" של ארבעה עמודים, ואישור ניהול ספרים, וניכוי מס במקור, ואישור בנק. ובפעם הבאה, עמותה אחרת, שוב מההתחלה.</li>
+  </ul>
+</div></section>
+
+<!-- SOLUTION -->
+<section><div class="wrap">
+  <h2>שימי עושה בשבילך את החלק שאתה שונא</h2>
+  <p class="muted">אתה טוב במה שאתה עושה. לרדוף אחרי לקוחות זו עבודה אחרת.</p>
+  <div class="cards">
+    <div class="card"><div class="ico">📩</div><h3>בקשות מוכנות</h3><p class="muted">כל בקשה מגיעה עם תאריכים, מיקום, כמות משתתפים ומה בדיוק צריך. בלי "תתקשר שנדבר".</p></div>
+    <div class="card"><div class="ico">🎯</div><h3>רק מה שמתאים לך</h3><p class="muted">לפי התחום, האזור והימים שלך. לא מתאים? מתעלמים, ואין שום קנס.</p></div>
+    <div class="card"><div class="ico">🗂️</div><h3>הניירת עלינו</h3><p class="muted">מעלים את המסמכים פעם אחת, ושימי ממלא בשבילך את טופס הקמת הספק של כל ארגון. אצל אף אחד אחר זה לא קיים.</p></div>
+    <div class="card"><div class="ico">⭐</div><h3>המלצות שעובדות בשבילך</h3><p class="muted">אחרי כל עבודה הרכז מדרג אותך, והדירוג עובר בין המכינות. עבודה טובה אחת מביאה את הבאה.</p></div>
+  </div>
+</div></section>
+
+<!-- MONEY -->
+<section class="money" id="money"><div class="wrap">
+  <h2>"10% מעסקה שנסגרה". מה זה אומר בפועל?</h2>
+  <p class="big">10% ממשהו שלא היה לך<br>זה <em>90% כסף חדש</em>.</p>
+  <p class="muted">הבקשות ששימי שולח לך הן עבודות שלא היו מגיעות אליך. לא לוקחים לך לקוח קיים. מוסיפים לך לקוח חדש, ומקבלים חלק קטן רק אחרי שהכסף כבר בחשבון שלך.</p>
+
+  <div class="calc" aria-label="מחשבון">
+    <div class="tabs" role="group" aria-label="סוג עבודה">
+      <button class="tab" aria-pressed="true" data-v="4200" data-t="מאבטח לסדרה של שבוע">מאבטח לשבוע</button>
+      <button class="tab" aria-pressed="false" data-v="27000" data-t="לינה ל-60 חניכים, 3 לילות">לינה</button>
+      <button class="tab" aria-pressed="false" data-v="2800" data-t="80 חולצות מודפסות לסיום מחזור">חולצות</button>
+      <button class="tab" aria-pressed="false" data-v="3500" data-t="סדנה לקבוצה של 50">סדנה</button>
+    </div>
+    <label for="deal">גודל העסקה: <b id="dealOut"></b> <span class="muted" id="dealT"></span></label>
+    <input type="range" id="deal" min="500" max="60000" step="100" value="4200">
+    <div class="split">
+      <div class="you"><div class="muted">נכנס לך</div><div class="n" id="you"></div></div>
+      <div><div class="muted">לשימי, רק אחרי שקיבלת</div><div class="n" id="fee"></div></div>
+    </div>
+    <p class="note">הסכומים הם דוגמה להמחשה ולא מחירי שוק. על הזמנה חוזרת של אותו ארגון דרך שימי משלמים רק 5%.</p>
+  </div>
+
+  <table>
+    <tr><th></th><th>פרסום רגיל (גוגל, פייסבוק, אינדקסים)</th><th>שימי</th></tr>
+    <tr><td>מתי משלמים?</td><td>מראש, על קליק או על ליד</td><td class="good">אחרי שהארגון שילם לך</td></tr>
+    <tr><td>אם לא סגרת?</td><td>הכסף הלך</td><td class="good">0 ₪</td></tr>
+    <tr><td>איכות הפנייה</td><td>"כמה זה עולה בערך?"</td><td class="good">בקשה מלאה: תאריכים, מקום, כמות</td></tr>
+    <tr><td>ניירת מול הארגון</td><td>עליך</td><td class="good">על שימי</td></tr>
+    <tr><td>דמי מנוי</td><td>לפעמים</td><td class="good">אף פעם</td></tr>
+  </table>
+</div></section>
+
+<!-- HOW -->
+<section><div class="wrap">
+  <h2>איך זה עובד</h2>
+  <div class="steps">
+    <div class="step"><h3>נרשמים</h3><p class="muted">3 דקות: מה אתה מספק ואיפה. את המסמכים אפשר לשלוח אחר כך.</p></div>
+    <div class="step"><h3>מקבלים בקשה בוואטסאפ</h3><p class="muted">"מאבטח לשבוע, 14–21.1, 60 חניכים, נגב". כל הפרטים כבר בפנים.</p></div>
+    <div class="step"><h3>נותנים מחיר, או מוותרים</h3><p class="muted">אתה קובע את המחיר. אין חובה לענות על כל בקשה.</p></div>
+    <div class="step"><h3>עושים את העבודה ומקבלים תשלום</h3><p class="muted">הארגון משלם לך ישירות. אחרי שקיבלת, אתה מעביר לשימי את העמלה.</p></div>
+  </div>
+</div></section>
+
+<!-- RULES -->
+<section><div class="wrap">
+  <h2>הכללים. בלי אותיות קטנות.</h2>
+  <ul class="rules">
+    <li>אין דמי הצטרפות, אין מנוי ואין תשלום על בקשה שלא זכית בה.</li>
+    <li>עמלה של 10% מהמחיר לפני מע"מ, רק על עסקה עם ארגון שהגיע דרך שימי.</li>
+    <li>הזמנה חוזרת של אותו ארגון, שנרשמת דרך שימי: רק 5%.</li>
+    <li>משלמים תוך 14 יום מהיום שהארגון שילם לך. לא לפני.</li>
+    <li>ארגון שהגיע אליך דרך שימי: ההזמנות ממנו עוברות דרך שימי במשך 12 חודשים (חוזרת, כאמור, ב-5%). הלקוחות שכבר יש לך היום מוחרגים, רושמים אותם בטופס.</li>
+    <li>אין בלעדיות. ממשיכים לעבוד עם כל מי שאתה רוצה.</li>
+    <li>יוצאים מתי שרוצים, בהודעה אחת.</li>
+  </ul>
+  <div class="offer">
+    <h3>🎁 מתחילים בחינם</h3>
+    <p style="margin:0">כל ספק שמצטרף: <b>3 העסקאות הראשונות, או 3 החודשים הראשונים, בלי עמלה בכלל</b>. ככה אתה בודק שזה עובד בלי לשלם שקל. רק מהעסקה הרביעית, 10%.</p>
+  </div>
+</div></section>
+
+<!-- STORY -->
+<section><div class="wrap">
+  <div class="story">
+    <h2>למה הקמתי את שימי</h2>
+    <p>בחצי השנה האחרונה ניהלתי מכינה. אחת הבעיות שחזרו כל שבוע מחדש הייתה ספקים. כל טיול, סמינר או יום שטח התחיל בעשרים טלפונים: מאבטח, חובש, לינה, חולצות. ובסוף סגרנו עם מי שענה ראשון, בלי לדעת אם זה המחיר הנכון.</p>
+    <p>בצד השני ישבו ספקים מצוינים שאף רכז לא הכיר. שימי מחבר בין שני הצדדים: המכינות מקבלות ספקים טובים מהר, ואתם מקבלים עבודה בלי לשרוף כסף על פרסום.</p>
+    <p style="margin:0"><b>רז תלמי, מייסד שימי</b></p>
+  </div>
+</div></section>
+
+<!-- FAQ -->
+<section><div class="wrap">
+  <h2>שאלות ששואלים אותנו</h2>
+  <details class="faq"><summary>למה שהארגון לא יפנה אליי ישירות בפעם הבאה?</summary><p>יכול להיות שכן, וזה בסדר. בגלל זה הזמנה חוזרת דרך שימי עולה רק 5%, ושימי ממשיך לעשות בשבילך את הניירת, את התזכורות ואת הדירוג. הרבה ספקים מעדיפים שהכל יעבור במקום אחד.</p></details>
+  <details class="faq"><summary>ומה אם הארגון לא משלם לי?</summary><p>אז גם אתה לא משלם לשימי. העמלה משולמת רק אחרי שהכסף אצלך.</p></details>
+  <details class="faq"><summary>איך שימי יודע כמה סגרתי?</summary><p>אתה מדווח, ושימי מוודא מול הארגון בסוף העבודה, כשהוא שואל אותם איך היה. ככה זה הוגן לשני הצדדים.</p></details>
+  <details class="faq"><summary>אני צריך להוריד מחירים?</summary><p>לא. אתה קובע את המחיר. הרכז רואה כמה הצעות ובוחר לפי מחיר, דירוג ומה כלול. שירות טוב מנצח גם כשהוא לא הכי זול.</p></details>
+  <details class="faq"><summary>כמה בקשות אקבל?</summary><p>אנחנו בתחילת הדרך, ובהתחלה יהיו פחות בקשות. בדיוק בשביל זה 3 העסקאות הראשונות שלך בלי עמלה. אנחנו מתחילים במכינות, ואחר כך מתרחבים לתנועות נוער ולעמותות.</p></details>
+  <details class="faq"><summary>מה אם אני לא רוצה לענות על בקשה מסוימת?</summary><p>אל תענה. אין חובה ואין קנס.</p></details>
+</div></section>
+
+<!-- JOIN -->
+<section id="join"><div class="wrap">
+  <h2>הבקשה הבאה של מכינה יכולה להגיע אליך</h2>
+  <p class="muted">3 דקות. בלי כרטיס אשראי ובלי התחייבות.</p>
+
+  <form id="join-form" method="POST" enctype="multipart/form-data" novalidate>
+    <p class="hidden"><label>לא למילוי <input name="company_url" tabindex="-1" autocomplete="off"></label></p>
+
+    <div class="row2">
+      <div><label for="biz">שם העסק</label><input id="biz" name="business" type="text" required autocomplete="organization"></div>
+      <div><label for="contact">השם שלך</label><input id="contact" name="contact" type="text" required autocomplete="name"></div>
+    </div>
+    <div><label for="phone">טלפון (לשם יגיעו הבקשות בוואטסאפ)</label><input id="phone" name="phone" type="tel" inputmode="tel" required autocomplete="tel"></div>
+
+    <fieldset>
+      <legend>מה אתה מספק?</legend>
+      <div class="grid">
+        <label><input type="checkbox" name="categories" value="לינה"> לינה</label>
+        <label><input type="checkbox" name="categories" value="חולצות"> חולצות ומיתוג</label>
+        <label><input type="checkbox" name="categories" value="אבטחה"> מאבטחים</label>
+        <label><input type="checkbox" name="categories" value="חובש/אמבולנס"> חובש או אמבולנס</label>
+        <label><input type="checkbox" name="categories" value="סדנאות"> סדנאות</label>
+        <label><input type="checkbox" name="categories" value="הרצאה"> הרצאות</label>
+        <label><input type="checkbox" name="categories" value="מאמן כושר"> כושר וקרב מגע</label>
+        <label><input type="checkbox" name="categories" value="דפוס ומתנות"> מתנות, מחברות ודפוס</label>
+        <label><input type="checkbox" name="categories" value="הסעה"> הסעות</label>
+      </div>
+      <input name="categories_other" type="text" placeholder="משהו אחר? למשל קייטרינג. כתוב כאן" style="margin-top:8px">
+    </fieldset>
+
+    <fieldset>
+      <legend>איפה אתה עובד?</legend>
+      <div class="grid">
+        <label><input type="checkbox" name="regions" value="ארצי"> כל הארץ</label>
+        <label><input type="checkbox" name="regions" value="צפון"> צפון</label>
+        <label><input type="checkbox" name="regions" value="חיפה"> חיפה והקריות</label>
+        <label><input type="checkbox" name="regions" value="מרכז"> מרכז והשרון</label>
+        <label><input type="checkbox" name="regions" value="ירושלים"> ירושלים והסביבה</label>
+        <label><input type="checkbox" name="regions" value="שפלה"> שפלה</label>
+        <label><input type="checkbox" name="regions" value="דרום"> דרום</label>
+        <label><input type="checkbox" name="regions" value="אילת והערבה"> אילת והערבה</label>
+      </div>
+    </fieldset>
+
+    <div><label for="clients">ארגונים שאתה כבר עובד איתם (לא חובה)</label>
+      <textarea id="clients" name="existing_clients" rows="2" placeholder="שם הארגון, פסיק, השם הבא"></textarea>
+      <p class="note" style="margin-top:6px">הם שלך. על הזמנה מהם לא משלמים לשימי כלום, גם אם היא תגיע דרכו.</p></div>
+
+    <details class="more">
+      <summary>עוד פרטים (לא חובה, אבל עוזר לשימי לשלוח לך רק מה שמתאים)</summary>
+      <div style="display:grid; gap:14px; margin-top:14px">
+        <div class="row2">
+          <div><label for="email">מייל</label><input id="email" name="email" type="email" autocomplete="email"></div>
+          <div><label for="taxid">ח.פ. או מספר עוסק</label><input id="taxid" name="tax_id" type="text" inputmode="numeric"></div>
+        </div>
+        <div class="row2">
+          <div><label for="web">אתר, אינסטגרם או פייסבוק</label><input id="web" name="website" type="text"></div>
+          <div><label for="staff">כמה אנשי צוות</label><input id="staff" name="staff_count" type="text" inputmode="numeric" placeholder="למשל: 6"></div>
+        </div>
+        <div><label for="price">מחיר טיפוסי</label><input id="price" name="typical_price" type="text" placeholder="למשל: מאבטח ליום 600 ₪"></div>
+        <fieldset>
+          <legend>לצוות שלך יש אישורי משטרה לעבודה עם קטינים?</legend>
+          <div class="grid">
+            <label><input type="radio" name="police_approval" value="כן"> כן</label>
+            <label><input type="radio" name="police_approval" value="לא"> לא</label>
+            <label><input type="radio" name="police_approval" value="לא רלוונטי"> לא רלוונטי</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>מסמכים, למילוי טופס הקמת הספק בשבילך</legend>
+          <p class="muted" style="font-size:15px">צילום או PDF, עד 10MB לקובץ. אפשר גם לשלוח אחר כך בוואטסאפ, אבל בלי מסמכים אי אפשר לקבל את ההזמנה הראשונה.</p>
+          <div class="docs">
+            <label>תעודת עוסק או ח.פ.<input type="file" name="doc_osek" accept="image/*,.pdf"></label>
+            <label>אישור ניהול ספרים<input type="file" name="doc_books" accept="image/*,.pdf"></label>
+            <label>ניכוי מס במקור<input type="file" name="doc_tax" accept="image/*,.pdf"></label>
+            <label>אישור ניהול חשבון בנק<input type="file" name="doc_bank" accept="image/*,.pdf"></label>
+            <label>ביטוח ורישיונות (אפשר כמה)<input type="file" name="doc_other" accept="image/*,.pdf" multiple></label>
+          </div>
+        </fieldset>
+        <div><label for="notes">עוד משהו?</label><textarea id="notes" name="notes" rows="3"></textarea></div>
+      </div>
+    </details>
+
+    <label class="check"><input type="checkbox" name="optin" value="כן" required> אני מסכים לקבל משימי בקשות להצעות מחיר בוואטסאפ, ב-SMS ובמייל</label>
+    <label class="check"><input type="checkbox" name="terms" value="כן" required> קראתי את הכללים שלמעלה ואני מסכים להם</label>
+    <div><label for="signed">שם מלא, לחתימה על הכללים</label><input id="signed" name="signed_name" type="text" required autocomplete="name">
+      <p class="note" style="margin-top:6px">הלחיצה על הכפתור היא החתימה. נשמרים השם, התאריך והשעה.</p></div>
+
+    <p id="join-error" class="error" hidden></p>
+    <button class="btn" type="submit">כן, אני רוצה לקבל בקשות ממכינות</button>
+  </form>
+  <div id="join-done" class="offer" hidden></div>
+</div></section>
+
+<footer><div class="wrap">שימי. כותבים לו מה צריך והוא סוגר.</div></footer>
+<div class="sticky"><a class="btn" href="#join">כן, תביאו לי בקשות</a></div>
+
+<script>
+  const deal = document.getElementById('deal'), fmt = n => n.toLocaleString('he-IL') + ' ₪';
+  function show() {
+    const v = +deal.value;
+    document.getElementById('dealOut').textContent = fmt(v);
+    document.getElementById('you').textContent = fmt(Math.round(v * 0.9));
+    document.getElementById('fee').textContent = fmt(Math.round(v * 0.1));
+  }
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-pressed', x === b));
+    deal.value = b.dataset.v; document.getElementById('dealT').textContent = '(' + b.dataset.t + ')'; show();
+  });
+  deal.oninput = () => { document.getElementById('dealT').textContent = ''; show(); };
+  document.getElementById('dealT').textContent = '(מאבטח לסדרה של שבוע)';
+  show();
+
+  // The bottom bar leads to the form; once the form is on screen it only covers the submit button.
+  new IntersectionObserver(([e]) => { document.querySelector('.sticky').hidden = e.isIntersecting; }).observe(document.getElementById('join'));
+
+  // The form posts to the `join` function, which writes the supplier to the CRM and his documents to private storage.
+  const JOIN_URL = ['localhost', '127.0.0.1'].includes(location.hostname) ? '/join' : 'https://uaxnppucuimyvfkpxshj.supabase.co/functions/v1/join';
+  const form = document.getElementById('join-form'), err = document.getElementById('join-error');
+  const fail = msg => { err.textContent = msg; err.hidden = false; err.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    err.hidden = true;
+    const fd = new FormData(form), need = [];
+    for (const [k, msg] of [['business', 'שם העסק'], ['contact', 'השם שלך'], ['phone', 'טלפון'], ['signed_name', 'שם מלא לחתימה']]) if (!String(fd.get(k) ?? '').trim()) need.push(msg);
+    if (!fd.getAll('categories').length && !String(fd.get('categories_other') ?? '').trim()) need.push('מה אתה מספק');
+    if (!fd.getAll('regions').length) need.push('איפה אתה עובד');
+    if (!fd.get('optin') || !fd.get('terms')) need.push('שתי ההסכמות למטה');
+    if (need.length) return fail(`חסר: ${need.join(', ')}`);
+    const big = [...fd.values()].filter(v => v instanceof File && v.size > 10 * 1024 * 1024).map(v => v.name);
+    if (big.length) return fail(`הקבצים האלה גדולים מ-10MB: ${big.join(', ')}. אפשר לצלם שוב בקטן יותר, או לשלוח אחר כך בוואטסאפ.`);
+    const btn = form.querySelector('button[type=submit]');
+    btn.disabled = true; btn.textContent = 'שולח…';
+    try {
+      const res = await fetch(JOIN_URL, { method: 'POST', body: fd });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error ?? `שגיאה ${res.status}`);
+      const done = document.getElementById('join-done');
+      done.innerHTML = `<h3>תודה, ${j.name}! הפרטים אצלנו 🙌</h3><p style="margin:0">עמית משימי יתקשר אליך לכמה דקות, ומשם הבקשות מגיעות אליך בוואטסאפ.${j.docs ? ` ${j.docs} מסמכים התקבלו.` : ''}${j.skipped?.length ? ` לא נקלטו (גדולים מדי): ${j.skipped.join(', ')}. אפשר לשלוח אותם בוואטסאפ.` : ''}</p>`;
+      form.hidden = true; done.hidden = false;
+      done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (e) {
+      fail(e.message === 'Failed to fetch' ? 'אין חיבור. אפשר לנסות שוב בעוד רגע.' : e.message);
+      btn.disabled = false; btn.textContent = 'כן, אני רוצה לקבל בקשות ממכינות';
+    }
+  };
+</script>
+</body>
+</html>
