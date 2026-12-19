@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://uaxnppucuimyvfkpxshj.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>שימי · ניהול</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #EDF3F1; --halo: #D8EAE3; --surface: #FFFFFF; --surface-2: #F4F8F6; --line: #DCE5E1;
+  --text: #1C2B29; --muted: #5D6E6A; --primary: #12625B; --on-primary: #FFFFFF; --primary-soft: #E0EFEA;
+  --warn: #8A5F10; --warn-soft: #F7EDD5; --ok: #2D6B4B; --ok-soft: #E1F0E6; --error: #B3261E; --error-soft: #FBE8E6;
+  --shadow: 0 1px 2px rgb(16 40 36 / .05), 0 6px 18px rgb(16 40 36 / .04);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0E1615; --halo: #12302A; --surface: #151F1E; --surface-2: #1A2625; --line: #263532;
+    --text: #E2EBE8; --muted: #93A5A0; --primary: #5CC0B1; --on-primary: #0A1514; --primary-soft: #173A34;
+    --warn: #E2B45C; --warn-soft: #362C16; --ok: #7CC79B; --ok-soft: #1A3225; --error: #F28B82; --error-soft: #3C1D1A;
+    --shadow: none; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; font: 15px/1.55 Heebo, system-ui, sans-serif; color: var(--text);
+  background: radial-gradient(1000px 560px at 100% -10%, var(--halo), transparent 70%) fixed, var(--bg); }
+body.busy { cursor: progress; }
+a { color: var(--primary); }
+h1 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: 700; }
+h2 { margin: 0 0 10px; font-size: 17px; font-weight: 600; }
+h2 .n { margin-inline-start: 4px; color: var(--muted); font-weight: 400; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 13.5px; }
+.error { color: var(--error); }
+.row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+.push { margin-inline-start: auto; }
+.stack { display: grid; gap: 12px; }
+.card.stack { gap: 10px; }
+
+/* layout */
+.app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+.side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 2px; padding: 22px 14px;
+  border-inline-end: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 72%, transparent); }
+.side .brand { padding: 0 8px 20px; }
+.side a { position: relative; display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 10px;
+  color: var(--text); text-decoration: none; font-weight: 500; }
+.side a:hover { background: var(--surface-2); }
+.side a[aria-current="page"] { background: var(--primary-soft); color: var(--primary); }
+.side svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.count { margin-inline-start: auto; min-width: 22px; padding: 0 7px; border-radius: 999px; font-size: 12px; line-height: 20px;
+  text-align: center; font-weight: 500; background: var(--primary); color: var(--on-primary); }
+main { width: 100%; max-width: 1100px; padding: 32px 36px 56px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; line-height: 1.15; }
+.brand small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--primary); color: var(--on-primary); }
+.head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 24px; }
+.sub { margin-top: 6px; color: var(--muted); }
+.tools { display: flex; align-items: center; gap: 8px; }
+section { margin-top: 30px; }
+.head + section { margin-top: 0; }
+
+/* surfaces */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); }
+.card.list { padding: 0; }
+.li { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.li:last-child { border-bottom: 0; }
+.li > p { margin-top: 4px; }
+.empty { padding: 20px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 55%, transparent); }
+.quote { color: var(--muted); border-inline-start: 3px solid var(--line); padding: 2px 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; white-space: normal; }
+.chip { font-size: 13px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--primary); }
+.items { margin: 0; padding-inline-start: 18px; }
+.pill { display: inline-flex; align-items: center; min-height: 22px; padding: 1px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 500;
+  white-space: nowrap; text-decoration: none; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.pill.primary { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+.pill.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px 18px; margin: 0; }
+.facts dt { font-size: 12.5px; color: var(--muted); }
+.facts dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.contacts { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.tel { color: inherit; text-decoration: none; unicode-bidi: isolate; white-space: nowrap; }
+.tel:hover { color: var(--primary); }
+.kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.kpi .v { margin-top: 2px; font-size: 24px; font-weight: 700; }
+.clamp { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 9px 12px; text-align: start; white-space: nowrap; border-bottom: 1px solid var(--line); }
+thead th { font-weight: 500; color: var(--muted); background: var(--surface-2); }
+tbody tr:last-child > * { border-bottom: 0; }
+.matrix td { padding: 0; text-align: center; }
+.matrix tbody th { font-weight: 500; }
+.matrix td button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 9px 10px; cursor: pointer; }
+.matrix td button:hover { background: var(--surface-2); }
+.matrix td button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.matrix td.on button { background: var(--primary-soft); color: var(--primary); }
+.matrix b { font-weight: 600; }
+.matrix .zero b { font-weight: 400; color: var(--muted); }
+.matrix .of { font-size: 12px; color: var(--muted); }
+td.wrap { white-space: normal; min-width: 180px; }
+tr.done td { color: var(--muted); }
+
+/* controls */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-weight: 500; white-space: nowrap; text-decoration: none; cursor: pointer; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.btn.primary:hover { filter: brightness(1.07); }
+.btn.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+.btn.quiet:hover { background: var(--surface-2); color: var(--text); }
+.btn.sm { height: 32px; padding: 0 11px; font-size: 14px; }
+.btn.wide { width: 100%; }
+input, select, textarea { width: 100%; min-height: 40px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface); color: var(--text); font: inherit; font-size: 16px; }
+textarea { resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+label { display: grid; gap: 4px; font-size: 13.5px; color: var(--muted); }
+label.check { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 15px; }
+label.check input { width: 18px; height: 18px; min-height: 0; accent-color: var(--primary); }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+legend { margin-bottom: 6px; padding: 0; font-size: 13.5px; color: var(--muted); }
+.checks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+select.sm { width: auto; min-height: 34px; padding: 3px 8px; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.inline { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.inline select { width: auto; }
+.inline input { flex: 1 1 220px; width: auto; }
+.inline label.check, .inline label.check input { flex: none; white-space: nowrap; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.filters input { flex: 1 1 240px; width: auto; }
+.filters select { width: auto; }
+
+/* login, conversation, toast */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+.login-card { width: min(380px, 100%); display: grid; gap: 18px; padding: 28px; }
+.drawer { position: fixed; inset: 0; z-index: 30; display: flex; justify-content: flex-end; background: rgb(8 20 18 / .38); }
+.panel { width: min(520px, 100%); height: 100%; display: flex; flex-direction: column; background: var(--surface); box-shadow: 0 0 40px rgb(0 0 0 / .18); }
+.panel-head { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.panel-head h2 { margin: 0; font-size: 16px; }
+.chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; background: var(--surface-2); }
+.msg { max-width: 82%; padding: 8px 12px; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); border: 1px solid var(--line); }
+.msg.in { align-self: flex-start; }
+.msg.out { align-self: flex-end; background: var(--primary-soft); border-color: transparent; }
+.msg time { display: block; margin-top: 2px; font-size: 11.5px; color: var(--muted); white-space: normal; }
+.panel-foot { display: grid; gap: 8px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 40; max-width: min(560px, calc(100% - 32px));
+  padding: 10px 16px; border-radius: 12px; background: var(--text); color: var(--bg); font-weight: 500; box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+.toast.bad { background: var(--error-soft); color: var(--error); border: 1px solid var(--error); }
+
+@media (max-width: 899px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .side { position: fixed; z-index: 20; inset: auto 0 0 0; height: auto; flex-direction: row; gap: 0;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); border-inline-end: 0; border-top: 1px solid var(--line); background: var(--surface); }
+  .side .brand { display: none; }
+  .side a { flex: 1; flex-direction: column; gap: 3px; padding: 6px 2px; font-size: 11.5px; }
+  .side a[aria-current="page"] { background: transparent; }
+  .count { position: absolute; top: 0; inset-inline-start: calc(50% + 4px); margin: 0; min-width: 18px; padding: 0 5px; font-size: 11px; line-height: 17px; }
+  main { padding: 20px 16px 104px; }
+  h1 { font-size: 25px; }
+  .toast { bottom: 88px; }
+}
+</style>
+</head>
+<body>
+
+<div id="login" class="login" hidden>
+  <form class="card login-card" data-form="login">
+    <div class="brand"><span class="mark">ש</span><span>שימי<small>ניהול</small></span></div>
+    <label>קוד כניסה<input name="key" type="password" autocomplete="current-password" required></label>
+    <p id="login-error" class="error small" hidden></p>
+    <button class="btn primary wide">כניסה</button>
+  </form>
+</div>
+
+<div id="app" class="app" hidden>
+  <nav class="side" aria-label="ניווט">
+    <div class="brand"><span class="mark">ש</span><span>שימי<small>ניהול</small></span></div>
+    <a href="#now"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>עכשיו</span><b class="count" data-count="now" hidden></b></a>
+    <a href="#suppliers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.25"/><path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M15.5 5.6a3.25 3.25 0 0 1 0 5.8"/><path d="M17.5 14.8c1.8.6 3.1 2.2 3.5 4.7"/></svg><span>ספקים</span><b class="count" data-count="suppliers" hidden></b></a>
+    <a href="#leads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3.5 10.5l6.5 2.5 2.5 6.5z"/><path d="M10 13l10.5-9.5"/></svg><span>פניות</span><b class="count" data-count="leads" hidden></b></a>
+    <a href="#orgs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 20.5v-15A1.5 1.5 0 0 1 6 4h8a1.5 1.5 0 0 1 1.5 1.5v15"/><path d="M15.5 9.5H18a1.5 1.5 0 0 1 1.5 1.5v9.5"/><path d="M3 20.5h18"/><path d="M8 8h1M11 8h1M8 11.5h1M11 11.5h1M8 15h1M11 15h1"/></svg><span>ארגונים</span><b class="count" data-count="orgs" hidden></b></a>
+    <a href="#registrations"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5v-1h6v1"/><path d="M9 12.5l2 2 4-4"/></svg><span>הקמות</span></a>
+    <a href="#money"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11.5" rx="2"/><path d="M16 13.75h.01"/></svg><span>כסף</span></a>
+    <a href="#messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16h-6l-4.5 3.5V16H7a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M8.5 9h7M8.5 12h4"/></svg><span>הודעות</span></a>
+  </nav>
+  <main id="main"><p class="muted">טוען…</p></main>
+</div>
+
+<div id="chat" class="drawer" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="chat-title">
+    <div class="panel-head"><h2 id="chat-title"></h2><button class="btn sm quiet push" data-act="close-chat">סגירה</button></div>
+    <div id="chat-log" class="chat-log"></div>
+    <form class="panel-foot" data-form="reply">
+      <textarea name="text" rows="2" required placeholder="תשובה ישירה, בלי שער האישור" aria-label="תשובה"></textarea>
+      <div class="row"><span class="muted small">וואטסאפ מאפשר רק בתוך 24 שעות מההודעה האחרונה שלהם</span><button class="btn primary push">לשלוח</button></div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+// Shimi's admin page (plan.md 8ב). Static: all data comes from the `admin` Edge Function, which checks the personal key on every call.
+const API = ['localhost', '127.0.0.1'].includes(location.hostname) ? '/api' : 'https://uaxnppucuimyvfkpxshj.supabase.co/functions/v1/admin';
+const TZ = 'Asia/Jerusalem';
+const VIEWS = { now, suppliers, leads, orgs, registrations, money, messages };
+const REQ = { collecting: 'באיסוף פרטים', ready: 'אושרה, עוד לא אצל ספקים', sent: 'אצל ספקים', table_sent: 'טבלה נשלחה', chosen: 'נבחר ספק, מחכה שיאשר', booked: 'סגור' };
+const SUP = { new: 'חדש', form_sent: 'נשלח טופס', joined: 'הצטרף, חסרים מסמכים', active: 'פעיל', suspended: 'מושהה', blacklisted: 'רשימה שחורה', left: 'עזב' };
+const KINDS = ['מכינה', 'תנועת נוער', 'עמותה', 'אחר'];
+const OWNERS = { raz: 'רז', amit: 'עמית' };
+const NICHE = 'חובש/אמבולנס', DAILY = 5, DAY_MAX = 20;   // the niche being approached now; first messages a person sends a day, and the most
+const LANDING = '';   // the landing page for suppliers. Until it is up the message only asks, and the details go in the reply
+const GRADE = { a: 'א · רוצה להצטרף', b: 'ב · מתעניין, לחזור אליו', c: 'ג · פושר', no: 'לא רלוונטי' };
+const PLAN = { open: 'פתוח', requested: 'נשלחה בקשה', closed: 'נסגר', closed_without_us: 'סגרו בלי שימי' };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const day = d => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date(d));     // YYYY-MM-DD in Israel
+const today = () => day(Date.now());
+const hm = d => new Intl.DateTimeFormat('he-IL', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }).format(new Date(d));
+const dmy = iso => `${+iso.slice(8, 10)}.${+iso.slice(5, 7)}`;                                // a date column
+const when = d => day(d) === today() ? hm(d) : `${dmy(day(d))} ${hm(d)}`;                     // a timestamp
+const ago = d => {
+  const m = Math.max(0, Math.round((Date.now() - Date.parse(d)) / 6e4));
+  return m < 1 ? 'עכשיו' : m < 60 ? `לפני ${m} דק׳` : m < 1440 ? `לפני ${Math.round(m / 60)} שע׳` : `לפני ${Math.round(m / 1440)} ימים`;
+};
+const dates = (a, b) => !a ? 'תאריך לא ידוע' : !b || a === b ? dmy(a) : `${dmy(a)}–${dmy(b)}`;
+const nis = n => n == null ? '—' : `${Math.round(n).toLocaleString('he-IL')} ₪`;
+const tel = p => {   // 972501234567 -> 050-123-4567, 97248123456 -> 04-812-3456
+  if (!p?.startsWith('972')) return p ?? '';
+  const d = p.slice(3), a = d.length === 9 ? 2 : 1;
+  return `0${d.slice(0, a)}-${d.slice(a, a + 3)}-${d.slice(a + 3)}`;
+};
+const who = by => ({ bot: 'הבוט', form: 'טופס ההצטרפות' })[by] ?? by;
+const phoneLink = p => p ? `<a class="tel small" dir="ltr" href="tel:+${esc(p)}">${esc(tel(p))}</a>` : '';
+const pill = (t, kind = '') => `<span class="pill ${kind}">${esc(t)}</span>`;
+const empty = t => `<div class="empty">${esc(t)}</div>`;
+const options = (pairs, cur) => pairs.map(([v, t]) => `<option value="${esc(v)}"${String(cur ?? '') === String(v) ? ' selected' : ''}>${esc(t)}</option>`).join('');
+const store = {
+  get() { try { return localStorage.getItem('shimi-admin'); } catch { return null; } },
+  set(v) { try { v ? localStorage.setItem('shimi-admin', v) : localStorage.removeItem('shimi-admin'); } catch {} },
+};
+
+let key = store.get(), S = null, busy = false, chatWith = null, toastTimer;
+const ui = { q: '', status: '', cat: '', region: '', open: '', planOrg: '', more: 0 };   // open: the one inline form that is open
+
+async function api(method, body, query = '') {
+  const res = await fetch(API + query, { method, headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+  const j = await res.json().catch(() => ({}));
+  if (res.status === 401) { logout(j.error ?? 'צריך להיכנס שוב'); throw new Error(j.error); }
+  if (!res.ok) throw new Error(j.error ?? `שגיאה ${res.status}`);
+  return j;
+}
+
+function show() {
+  $('#login').hidden = !!key;
+  $('#app').hidden = !key;
+  if (key) load();
+}
+
+function logout(msg) {
+  key = null; S = null; store.set(null);
+  $('#login-error').textContent = msg ?? '';
+  $('#login-error').hidden = !msg;
+  closeChat();
+  show();
+}
+
+async function load() {
+  try { S = await api('GET'); S.at = Date.now(); render(); }
+  catch (e) { if (key) toast(e.message, true); }
+}
+
+async function act(action, args) {
+  if (busy) return;
+  busy = true; document.body.classList.add('busy');
+  try {
+    const r = await api('POST', { action, ...args });
+    ui.open = '';
+    toast(r.message ?? 'נשמר', !!r.message?.startsWith('⚠'));
+    await load();
+  } catch (e) { toast(e.message, true); }
+  finally { busy = false; document.body.classList.remove('busy'); }
+}
+
+function toast(msg, bad = false) {
+  const t = $('#toast');
+  t.textContent = msg; t.className = `toast${bad ? ' bad' : ''}`; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, bad ? 7000 : 2500);
+}
+
+function render() {
+  if (!S) return;
+  const sec = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'now';
+  for (const a of document.querySelectorAll('.side a')) a.hash === `#${sec}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  const counts = { now: S.approvals.length, suppliers: S.suppliers.filter(s => s.status === 'suspended').length, orgs: S.contacts.filter(c => !c.approved_at).length, leads: (x => x.todays.length + x.due.length)(leadLists()) };
+  for (const [k, n] of Object.entries(counts)) { const b = $(`[data-count="${k}"]`); b.textContent = n; b.hidden = !n; }
+  $('#main').innerHTML = VIEWS[sec]();
+}
+
+const page = (title, sub, body) => `<header class="head"><div><h1>${title}</h1><p class="sub">${sub}</p></div>
+  <div class="tools"><span class="muted small">${esc(S.me)} · עודכן ${hm(S.at)}</span><button class="btn sm" data-act="refresh">רענון</button><button class="btn sm quiet" data-act="logout">יציאה</button></div></header>${body}`;
+
+// ---------- עכשיו: drafts waiting for a person, and open requests ----------
+
+function now() {
+  const trips = Object.values(S.requests.reduce((g, r) => ((g[`${r.contact_id}|${r.created_at}`] ??= []).push(r), g), {}));   // one row per service, a trip shares created_at
+  return page('עכשיו', `${S.approvals.length} מחכות לאישור · ${trips.length} בקשות פתוחות`, `
+    <section><h2>מחכות לאישור <span class="n">${S.approvals.length}</span></h2>
+      <div class="stack">${S.approvals.map(draftCard).join('') || empty('אין הודעות שמחכות לאישור')}</div></section>
+    <section><h2>בקשות פתוחות <span class="n">${trips.length}</span></h2>
+      <div class="stack">${trips.map(tripCard).join('') || empty('אין בקשות פתוחות')}</div></section>`);
+}
+
+function draftCard(a) {
+  const chips = (a.chips ?? []).map(t => `<span class="chip">${esc(t)}</span>`).join('');
+  const text = a.final ?? a.draft, tpl = a.interactive?.template;   // a template goes out as Meta approved it: send or skip, no edit
+  return `<article class="card stack">
+    <div class="row"><b>${esc(a.to)}</b>${a.urgent ? pill('דחוף', 'warn') : ''}${tpl ? pill(`תבנית ${tpl}`) : ''}${a.approver ? pill(`בעריכה אצל ${a.approver}`) : ''}<span class="muted small push">${ago(a.created_at)}</span></div>
+    ${a.said ? `<p class="quote">${esc(a.said)}</p>` : ''}
+    ${ui.open === `draft:${a.id}` ? `<form class="stack" data-form="draft" data-id="${a.id}">
+        <textarea name="text" rows="5" required aria-label="הנוסח">${esc(text)}</textarea>${chips ? `<div class="chips">${chips}</div>` : ''}
+        <div class="row"><button class="btn primary">לשלוח בנוסח הזה</button><button type="button" class="btn quiet" data-act="close">ביטול</button></div></form>`
+      : `<div class="bubble">${a.final ? '<span class="muted small">נוסח ערוך</span>\n' : ''}${esc(text)}${chips ? `<div class="chips">${chips}</div>` : ''}</div>
+        <div class="row"><button class="btn primary" data-act="ok" data-id="${a.id}">לשלוח</button>${tpl ? '' : `<button class="btn" data-act="open" data-id="draft:${a.id}">לערוך</button>`}<button class="btn quiet" data-act="skip" data-id="${a.id}">לדלג</button>
+          <button class="btn sm quiet push" data-act="chat" data-phone="${esc(a.to_phone)}" data-title="${esc(a.to)}">כל השיחה</button></div>`}
+  </article>`;
+}
+
+function tripCard(rows) {
+  const r = rows[0], c = r.contacts ?? {};
+  const late = r.due_at && Date.parse(r.due_at) < Date.now();
+  return `<article class="card stack">
+    <div class="row"><b>${esc(c.name ?? 'לא ידוע')}</b><span class="muted">${esc([r.orgs?.name ?? c.claimed_org ?? 'ארגון לא ידוע', c.unit].filter(Boolean).join(' · '))}</span>
+      <span class="push">${pill(REQ[r.status] ?? r.status, r.status === 'collecting' ? '' : 'primary')}</span></div>
+    <p class="muted small">${esc([dates(r.starts_on, r.ends_on), r.details?.place ?? r.region, r.participants && `${r.participants} משתתפים`].filter(Boolean).join(' · '))}</p>
+    <ul class="items">${rows.map(x => `<li><b>${esc(x.category ?? 'עוד לא ידוע מה צריך')}</b>${x.details?.spec ? ` · ${esc(x.details.spec)}` : ''}${round(x.outreach ?? [])}${deal(x)}
+      ${['ready', 'sent'].includes(x.status) && c.approved_at ? ` <button class="btn sm quiet" data-act="dispatch" data-id="${x.id}">${x.outreach?.length ? 'לעוד ספקים' : 'לספקים'}</button>` : ''}
+      ${['sent', 'table_sent'].includes(x.status) && x.outreach?.some(y => y.outcome === 'quote') ? ` <button class="btn sm quiet" data-act="table" data-id="${x.id}">${x.status === 'sent' ? 'לשלוח טבלה עכשיו' : 'לשלוח טבלה שוב'}</button>` : ''}</li>`).join('')}</ul>
+    <div class="row small"><span class="muted">נכנסה ${ago(r.created_at)}</span>
+      ${r.due_at ? pill(`טבלה עד ${when(r.due_at)}${late ? ', עבר' : ''}`, late ? 'warn' : '') : ''}${r.urgent ? pill('דחוף', 'warn') : ''}
+      ${r.stuck_reason ? pill(r.stuck_reason, 'warn') : ''}${c.approved_at ? '' : '<a class="pill warn" href="#orgs">המספר מחכה לאישור</a>'}
+      <button class="btn sm quiet push" data-act="chat" data-phone="${esc(c.phone)}" data-title="${esc(c.name)}">שיחה</button></div>
+  </article>`;
+}
+
+// The round with suppliers, one line: how many got it, who answered, the quotes so far (task 18).
+function round(o) {
+  if (!o.length) return '';
+  const quotes = o.filter(y => y.outcome === 'quote').map(y => Number(y.price_with_vat)).sort((a, b) => a - b);
+  const declined = o.filter(y => y.outcome === 'declined').length, nudged = o.filter(y => y.nudged_at).length;
+  return `<br><span class="muted small">נשלח ל-${o.length} · ענו ${o.filter(y => y.replied_at).length}${quotes.length ? ` · הצעות: ${quotes.map(v => v.toLocaleString('he-IL')).join(' / ')} ₪` : ''}${declined ? ` · ויתרו ${declined}` : ''}${nudged ? ` · תזכורת ל-${nudged}` : ''}</span>`;
+}
+
+// After the choice: who was picked, who holds the date, and whether the supplier confirmed (task 19).
+function deal(x) {
+  const d = Array.isArray(x.deals) ? x.deals[0] : x.deals;   // one deal per request: PostgREST may hand it as an object
+  if (!d) return '';
+  const hold = (x.outreach ?? []).find(o => o.supplier_id === d.backup_supplier_id)?.backup;
+  return `<br><span class="small">${pill(x.status === 'booked' ? 'הספק אישר' : 'מחכה שהספק יאשר', x.status === 'booked' ? 'ok' : 'warn')} ${esc(d.suppliers?.name ?? '')} ${phoneLink(d.suppliers?.phone)} · ${nis(d.price_before_vat)} לפני מע"מ${d.backup ? ` · גיבוי: ${esc(d.backup.name)}${hold === 'holding' ? ' (מחזיק)' : hold === 'declined' ? ' (לא יכול)' : ' (נשאל)'}` : ''}</span>`;
+}
+
+// ---------- ספקים ----------
+
+function suppliers() {
+  const live = S.suppliers.filter(s => !['blacklisted', 'left'].includes(s.status));
+  const active = S.suppliers.filter(s => s.status === 'active');
+  const cats = [...new Set([...S.categories.filter(c => c !== 'אחר'), ...S.suppliers.flatMap(s => s.categories)])];
+  const n = (list, c, r) => list.filter(s => s.categories.includes(c) && (!r || s.regions.includes(r))).length;
+  const cell = (c, r = '') => {
+    const a = n(active, c, r);
+    return `<td class="${a ? '' : 'zero'}${ui.cat === c && ui.region === r ? ' on' : ''}"><button type="button" data-act="cell" data-cat="${esc(c)}" data-region="${esc(r)}"><b>${a}</b><span class="of">/${n(live, c, r)}</span></button></td>`;
+  };
+  const by = st => S.suppliers.filter(s => s.status === st);
+  const byId = Object.fromEntries(S.suppliers.map(s => [s.id, s])), soon = day(Date.now() + 30 * 864e5);
+  const unchecked = S.docs.filter(d => !d.verified || (d.valid_until && d.valid_until <= soon));
+  return page('ספקים', `${live.length} במאגר · ${active.length} פעילים · ${by('joined').length} הצטרפו ומחכים לבדיקה`, `
+    <section><h2>פעילים לפי קטגוריה ואזור</h2><p class="muted small" style="margin-bottom:10px">בכל משבצת: פעילים / כל מי שבמאגר. לחיצה מציגה את הספקים.</p>
+      <div class="table-wrap"><table class="matrix"><thead><tr><th>קטגוריה</th>${S.regions.map(r => `<th>${esc(r)}</th>`).join('')}<th>הכול</th></tr></thead>
+        <tbody>${cats.map(c => `<tr><th>${esc(c)}</th>${S.regions.map(r => cell(c, r)).join('')}${cell(c)}</tr>`).join('')}</tbody></table></div></section>
+    <section id="search"><div class="row" style="margin-bottom:10px"><h2 style="margin:0">חיפוש ספק</h2><button class="btn sm push" data-act="open" data-id="sup:new">ספק חדש</button></div>
+      ${ui.open === 'sup:new' ? supForm({}) : ''}
+      <div class="filters"><input type="search" data-input="q" value="${esc(ui.q)}" placeholder="שם, טלפון, איש קשר, קטגוריה או אזור" aria-label="חיפוש ספק">
+        <select data-input="status" aria-label="סטטוס"><option value="">כל הסטטוסים</option>${options(Object.entries(SUP), ui.status)}</select></div>
+      <div id="results">${results()}</div></section>
+    <section><h2>מושהים, מחכים להחלטה <span class="n">${by('suspended').length}</span></h2>${supList(by('suspended'), 'אין ספקים מושהים')}</section>
+    <section><h2>רשימה שחורה <span class="n">${by('blacklisted').length}</span></h2>${supList(by('blacklisted'), 'הרשימה השחורה ריקה')}</section>
+    <section><h2>מסמכים לבדיקה <span class="n">${unchecked.length}</span></h2>
+      <p class="muted small" style="margin-bottom:10px">מסמכים מטופס ההצטרפות שעוד לא נבדקו, ומסמכים שפגים בחודש הקרוב. הבדיקה והתוקף נרשמים ליד הספק.</p>
+      ${unchecked.length ? `<div class="card list">${unchecked.map(d => `<div class="li row"><b>${esc(byId[d.supplier_id]?.name)}</b><span>${esc(d.kind)}</span>${docState(d)}
+        <button class="btn sm quiet push" data-act="open" data-id="sup:${d.supplier_id}">אל הספק</button></div>`).join('')}</div>` : empty('אין מסמכים שמחכים לבדיקה')}</section>`);
+}
+
+const docState = d => d.valid_until && d.valid_until < today() ? pill(`פג ב-${dmy(d.valid_until)}`, 'warn')
+  : d.verified ? pill(d.valid_until ? `אומת, עד ${dmy(d.valid_until)}` : 'אומת', 'ok') : pill('לא נבדק', 'warn');
+
+// The documents he uploaded (plan 11ג): open one, or mark it checked with the date it expires.
+function docList(s) {
+  const docs = S.docs.filter(d => d.supplier_id === s.id);
+  if (!docs.length) return '';
+  return `<div class="stack" style="gap:6px;margin-top:6px">${docs.map(d => ui.open === `doc:${d.id}` ? `<form class="inline" data-form="doc" data-id="${d.id}" style="margin:0">
+      <span class="small" style="align-self:center">${esc(d.kind)}</span><input name="valid_until" type="date" value="${esc(d.valid_until ?? '')}" aria-label="בתוקף עד" style="flex:0 1 170px">
+      <button class="btn sm primary">אומת</button><button type="button" class="btn sm quiet" data-act="close">ביטול</button></form>`
+    : `<div class="row small"><span>${esc(d.kind)}</span>${docState(d)}<span class="muted">${when(d.created_at)}</span>
+      <span class="push row"><button class="btn sm" data-act="doc" data-id="${d.id}">פתיחה</button><button class="btn sm quiet" data-act="open" data-id="doc:${d.id}">${d.verified ? 'תוקף' : 'לבדוק'}</button></span></div>`).join('')}</div>`;
+}
+
+function results() {
+  if (!ui.q && !ui.status && !ui.cat) return `<p class="muted small" style="margin-bottom:8px">נוספו לאחרונה</p>${supList([...S.suppliers].sort((a, b) => b.id - a.id).slice(0, 5), 'עוד אין ספקים')}`;
+  const q = ui.q.trim().toLowerCase();
+  const list = S.suppliers.filter(s => (!ui.status || s.status === ui.status) && (!ui.cat || s.categories.includes(ui.cat)) && (!ui.region || s.regions.includes(ui.region))
+    && (!q || [s.name, s.phone, tel(s.phone), s.contact_name, s.notes, ...s.categories, ...s.regions].some(x => x?.toLowerCase().includes(q))));
+  const tag = ui.cat ? `<div class="row" style="margin-bottom:10px">${pill([ui.cat, ui.region || 'כל האזורים'].join(' · '), 'primary')}<button class="btn sm quiet" data-act="clear">ניקוי</button></div>` : '';
+  return tag + supList(list, 'לא נמצאו ספקים');
+}
+
+function supList(list, none) {
+  if (!list.length) return empty(none);
+  const last = {};
+  for (const l of S.log) last[l.supplier_id] ??= l;   // the log comes newest first
+  return `<div class="card list">${list.slice(0, 50).map(s => supRow(s, last[s.id])).join('')}${list.length > 50 ? `<p class="li muted small">ועוד ${list.length - 50}. אפשר לצמצם בחיפוש.</p>` : ''}</div>`;
+}
+
+function supRow(s, l) {
+  const tone = { active: 'ok', suspended: 'warn', blacklisted: 'warn' }[s.status] ?? '';
+  const what = l && (!l.from_status ? 'נוסף' : l.from_status === l.to_status ? 'הערה' : `${esc(SUP[l.from_status] ?? '')} ← ${esc(SUP[l.to_status] ?? l.to_status)}`);
+  return `<div class="li">
+    <div class="row"><b>${esc(s.name)}</b>${pill(SUP[s.status] ?? s.status, tone)}${s.whatsapp_optin_at ? pill('הסכים לוואטסאפ', 'ok') : ''}<span class="muted small">${esc([s.categories.join(', '), s.regions.join(', ')].filter(Boolean).join(' · '))}</span>
+      <span class="push row">${s.contact_name ? `<span class="small">${esc(s.contact_name)}</span>` : ''}${phoneLink(s.phone)}<button class="btn sm quiet" data-act="open" data-id="sup:${s.id}">עדכון</button></span></div>
+    ${s.notes ? `<p class="muted small clamp">${esc(s.notes)}</p>` : ''}
+    ${s.joined_at ? `<p class="muted small">הצטרף ${when(s.joined_at)}${s.terms_accepted_name ? `, חתם: ${esc(s.terms_accepted_name)}` : ''}${esc([s.legal_id && `ח.פ. ${s.legal_id}`, s.email, s.website, s.staff_count && `${s.staff_count} בצוות`, s.typical_price && `מחיר: ${s.typical_price}`, s.police_ok && 'אישורי משטרה', s.existing_clients?.length && `לקוחות קיימים: ${s.existing_clients.join(', ')}`].filter(Boolean).map(x => ` · ${x}`).join(''))}</p>` : ''}
+    ${docList(s)}
+    ${l ? `<p class="muted small">${esc(who(l.by))}, ${when(l.at)}: ${what}${l.reason ? ` · ${esc(l.reason)}` : ''}</p>` : ''}
+    ${ui.open === `sup:${s.id}` ? `<form class="inline" data-form="status" data-id="${s.id}">
+      <select name="to" aria-label="סטטוס">${options(Object.entries(SUP), s.status)}</select>
+      <input name="reason" placeholder="סיבה, או מה נאמר בשיחה" aria-label="סיבה">
+      ${s.whatsapp_optin_at ? '' : '<label class="check"><input type="checkbox" name="optin">ענה כן ל-SMS</label>'}
+      <button class="btn sm primary">שמירה</button><button type="button" class="btn sm" data-act="open" data-id="supd:${s.id}">עריכת פרטים</button><button type="button" class="btn sm quiet" data-act="close">ביטול</button></form>`
+      : ui.open === `supd:${s.id}` ? supForm(s) : ''}
+  </div>`;
+}
+
+// New (no id) or edit. Where he came from is asked once, on the way in, and stays in the history.
+function supForm(s) {
+  const boxes = (name, all, cur = []) => `<div class="checks">${all.map(x => `<label class="check"><input type="checkbox" name="${name}" value="${esc(x)}"${cur.includes(x) ? ' checked' : ''}>${esc(x)}</label>`).join('')}</div>`;
+  return `<form class="card stack" data-form="supplier" data-id="${s.id ?? ''}" style="margin:${s.id ? '10px 0 0' : '0 0 12px'}">
+    <div class="grid">
+      <label>שם העסק<input name="name" required value="${esc(s.name ?? '')}"></label>
+      <label>טלפון<input name="phone" type="tel" dir="ltr" placeholder="050-0000000" value="${esc(tel(s.phone))}"></label>
+      <label>איש קשר<input name="contact_name" value="${esc(s.contact_name ?? '')}"></label>
+      <label>מחזיק את הקשר<select name="owner">${options([['', '—'], ...Object.entries(OWNERS)], s.id ? s.owner ?? '' : 'amit')}</select></label>
+    </div>
+    <fieldset><legend>מה הוא נותן</legend>${boxes('categories', S.categories, s.categories)}</fieldset>
+    <fieldset><legend>איפה הוא עובד</legend>${boxes('regions', S.regions, s.regions)}</fieldset>
+    ${s.id ? '' : '<label>מאיפה הגיע<input name="source" placeholder="למשל: דנה, רכזת במכינת רבין"></label>'}
+    <label>הערות<textarea name="notes" rows="2">${esc(s.notes ?? '')}</textarea></label>
+    <div class="row"><button class="btn primary">${s.id ? 'שמירה' : 'הוספה'}</button><button type="button" class="btn quiet" data-act="close">ביטול</button></div>
+  </form>`;
+}
+
+// ---------- פניות: the first WhatsApp message to each supplier in the niche, a few a day, and what came back ----------
+
+// The first message, in the sender's own voice (plan 5ב): one approach per supplier, and it ends with a question he can say yes to.
+// ponytail: one wording, written for the medics niche; a wording per category when the second niche starts.
+function pitch(s) {
+  const amit = s.owner === 'amit', where = !s.regions.length || s.regions.includes('ארצי') ? 'בכל הארץ' : `ב${s.regions[0]}`;
+  return `היי, ${amit ? 'עמית' : 'רז'} כאן. אני מחפש חובשים ואמבולנסים ${where} שרוצים עבודות ממכינות קדם-צבאיות ומתנועות נוער.
+${amit ? 'השותף שלי ניהל מכינה, ולפני כל טיול רדף' : 'ניהלתי מכינה, ולפני כל טיול רדפתי'} אחרי חובש פנוי. אז הקמנו את שימי: הבקשה מגיעה אליך בוואטסאפ עם תאריך, אזור ומספר משתתפים, ונשאר רק לתת מחיר.
+${LANDING ? `מתאים לך? כל הפרטים כאן: ${LANDING}` : 'מתאים לך? אשלח את כל הפרטים.'}`;
+}
+
+// Whoever is logged in sees their own half of the niche: today's few, who to come back to, who hasn't answered.
+function leadLists() {
+  const mine = Object.keys(OWNERS).find(k => OWNERS[k] === S.me), niche = S.suppliers.filter(s => s.categories.includes(NICHE));
+  const my = niche.filter(s => s.owner === mine && ['new', 'form_sent'].includes(s.status));
+  const sent = my.filter(s => s.contacted_at && day(s.contacted_at) === today()).length, target = Math.min(DAILY + ui.more, DAY_MAX);
+  const fresh = my.filter(s => !s.contacted_at).sort((a, b) => a.id - b.id), todays = fresh.slice(0, Math.max(0, target - sent));
+  const due = my.filter(s => s.follow_up_on && s.follow_up_on <= today()), rest = my.filter(s => s.contacted_at && !due.includes(s));
+  return { mine, niche, sent, target, fresh, todays, due, waiting: rest.filter(s => !s.lead_grade), answered: rest.filter(s => s.lead_grade) };
+}
+
+function leads() {
+  const { mine, niche, sent, target, fresh, todays, due, waiting, answered } = leadLists();
+  const mobile = s => /^9725\d{8}$/.test(s.phone ?? ''), last = {};
+  for (const l of S.log) last[l.supplier_id] ??= l;   // the log comes newest first
+  const first = s => `<div class="li">
+    <div class="row"><b>${esc(s.name)}</b><span class="muted small">${esc(s.regions.join(', '))}</span>
+      <span class="push row">${phoneLink(s.phone)}${mobile(s) ? `<a class="btn sm primary" data-act="sent" data-id="${s.id}" target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone)}?text=${encodeURIComponent(pitch(s))}">לשלוח בוואטסאפ</a>`
+        : `<button class="btn sm" data-act="sent" data-id="${s.id}">התקשרתי</button>`}</span></div>
+    ${s.notes ? `<p class="muted small clamp">${esc(s.notes)}</p>` : ''}</div>`;
+  const after = s => `<div class="li">
+    <div class="row"><b>${esc(s.name)}</b>${s.lead_grade ? pill(GRADE[s.lead_grade], { a: 'ok', b: 'primary' }[s.lead_grade]) : ''}${s.follow_up_on ? pill(`לחזור ב-${dmy(s.follow_up_on)}`, s.follow_up_on <= today() ? 'warn' : '') : ''}
+      <span class="muted small">${esc(s.regions.join(', '))}${s.contacted_at ? ` · פנייה ${ago(s.contacted_at)}` : ''}</span>
+      <span class="push row">${phoneLink(s.phone)}${mobile(s) ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone)}">לשיחה בוואטסאפ</a>` : ''}<button class="btn sm quiet" data-act="open" data-id="lead:${s.id}">מה ענה</button></span></div>
+    ${last[s.id]?.reason ? `<p class="muted small">${esc(who(last[s.id].by))}, ${when(last[s.id].at)}: ${esc(last[s.id].reason)}</p>` : ''}
+    ${ui.open === `lead:${s.id}` ? `<form class="inline" data-form="lead" data-id="${s.id}">
+      <select name="grade" aria-label="דירוג"><option value="">עוד אין תשובה</option>${options(Object.entries(GRADE), s.lead_grade)}</select>
+      <input name="follow_up_on" type="date" value="${esc(s.follow_up_on ?? '')}" aria-label="מתי לחזור אליו" style="flex:0 1 170px">
+      <input name="note" placeholder="מה הוא אמר" aria-label="מה הוא אמר">
+      <button class="btn sm primary">שמירה</button><button type="button" class="btn sm quiet" data-act="unsent" data-id="${s.id}">לא נשלח בסוף</button><button type="button" class="btn sm quiet" data-act="close">ביטול</button></form>` : ''}</div>`;
+  const list = (rows, row, none) => rows.length ? `<div class="card list">${rows.map(row).join('')}</div>` : empty(none);
+  const stat = k => {
+    const l = niche.filter(s => s.owner === k), n = f => l.filter(f).length;
+    return `<tr><th>${OWNERS[k]}</th>${[l.length, n(s => s.contacted_at), n(s => s.lead_grade), ...Object.keys(GRADE).map(g => n(s => s.lead_grade === g)), n(s => ['joined', 'active'].includes(s.status))].map(v => `<td>${v}</td>`).join('')}</tr>`;
+  };
+  return page('פניות', `${esc(NICHE)} · היום ${sent} מתוך ${target} · ${due.length} לחזור אליהם · ${waiting.length} עוד לא ענו`, `
+    <section><h2>לשלוח היום <span class="n">${sent} מתוך ${target}</span></h2>
+      <details class="card" style="margin-bottom:12px"><summary>הנוסח שיוצא ממך</summary><div class="bubble" style="margin-top:10px">${esc(pitch(fresh[0] ?? { owner: mine, regions: ['דרום'] }))}</div>
+        <p class="muted small" style="margin-top:8px">נפתח בוואטסאפ מוכן, ואפשר לשנות לפני השליחה. פנייה אחת לכל ספק: מי שלא ענה מקבל טלפון, לא הודעה שנייה.</p></details>
+      ${list(todays, first, fresh.length ? 'סיימת להיום. מחר ממשיכים עם הבאים בתור.' : 'כל הספקים שלך בנישה כבר קיבלו פנייה.')}
+      ${fresh.length > todays.length && target < DAY_MAX ? `<div class="row" style="margin-top:10px"><button class="btn sm" data-act="more">עוד ${DAILY} היום</button><span class="muted small">${fresh.length} בתור · עד ${DAY_MAX} ביום</span></div>` : ''}</section>
+    <section><h2>לחזור אליהם היום <span class="n">${due.length}</span></h2>${list(due, after, 'אין למי לחזור היום')}</section>
+    <section><h2>עוד לא ענו <span class="n">${waiting.length}</span></h2>${list(waiting, after, 'אין פניות פתוחות')}</section>
+    <section><h2>ענו <span class="n">${answered.length}</span></h2>${list(answered, after, 'עוד אין תשובות')}</section>
+    <section><h2>איפה עומדים</h2>
+      <div class="table-wrap"><table><thead><tr><th>מי</th><th>בחלוקה</th><th>קיבלו פנייה</th><th>ענו</th><th>א</th><th>ב</th><th>ג</th><th>לא רלוונטי</th><th>הצטרפו</th></tr></thead>
+        <tbody>${Object.keys(OWNERS).map(stat).join('')}</tbody></table></div>
+      <p class="muted small" style="margin-top:8px">עוד ${niche.filter(s => !s.owner).length} ספקים בנישה לא חולקו: אין להם מספר נייד.</p></section>`);
+}
+
+// ---------- ארגונים: setup form links, payment terms, contacts, and numbers waiting for approval ----------
+
+function orgs() {
+  const waiting = S.contacts.filter(c => !c.approved_at), people = S.contacts.filter(c => c.approved_at);
+  const missing = S.orgs.filter(o => !o.vendor_form_url).length;
+  return page('ארגונים', `${S.orgs.length} ארגונים · ${people.length} אנשי קשר${missing ? ` · ל-${missing} חסר טופס הקמה` : ''}`, `
+    <section><h2>מספרים חדשים לאישור <span class="n">${waiting.length}</span></h2>
+      <p class="muted small" style="margin-bottom:10px">עד שמאשרים כאן, הבקשות שלהם לא יוצאות לספקים.</p>
+      <div class="stack">${waiting.map(pendingCard).join('') || empty('אין מספרים שמחכים לאישור')}</div></section>
+    ${planSection()}
+    <section><div class="row" style="margin-bottom:10px"><h2 style="margin:0">ארגונים <span class="n">${S.orgs.length}</span></h2>
+        <button class="btn sm push" data-act="open" data-id="org:new">ארגון חדש</button></div>
+      <div class="stack">${ui.open === 'org:new' ? orgForm({}) : ''}${S.orgs.map(o => orgCard(o, people.filter(c => c.org_id === o.id))).join('')
+        || (ui.open === 'org:new' ? '' : empty('עוד אין ארגונים. ארגון נוצר כאן, או כשמאשרים מספר חדש.'))}</div></section>`);
+}
+
+// לוח רכש: what each org expects to buy and when (task 33). Open ones first, by date.
+function planSection() {
+  const t = today(), P = [...S.plan].sort((a, b) => a.status.startsWith('closed') - b.status.startsWith('closed'));
+  const date = iso => !iso ? '—' : iso.startsWith(t.slice(0, 4)) ? dmy(iso) : `${dmy(iso)}.${iso.slice(2, 4)}`;
+  return `<section><div class="row" style="margin-bottom:6px"><h2 style="margin:0">לוח רכש <span class="n">${P.length ? `${P.length} שורות מ-${new Set(P.map(p => p.org_id)).size} ארגונים` : ''}</span></h2>
+      ${S.orgs.length ? '<button class="btn sm push" data-act="open" data-id="plan:new">שורה חדשה</button>' : ''}</div>
+    <p class="muted small" style="margin-bottom:10px">מה כל ארגון צפוי לקנות ומתי: ככה יודעים איזה ספקים לגייס, ולמי להזכיר לפני הטיול.</p>
+    ${ui.open === 'plan:new' ? planForm() : ''}
+    ${P.length ? `<div class="table-wrap"><table>
+      <thead><tr><th>מתי</th><th>ארגון</th><th>מה</th><th>תקציב</th><th>הערות</th><th>מצב</th><th></th></tr></thead>
+      <tbody>${P.map(p => `<tr${p.status.startsWith('closed') ? ' class="done"' : ''}>
+        <td>${date(p.expected_on)}${p.status === 'open' && p.expected_on && p.expected_on < t ? ` ${pill('עבר המועד', 'warn')}` : ''}</td>
+        <td>${esc(p.orgs?.name)}</td><td>${esc(p.category)}</td><td>${nis(p.budget)}</td><td class="wrap">${esc(p.notes ?? '')}</td>
+        <td><select class="sm" data-plan="${p.id}" aria-label="מצב">${options(Object.entries(PLAN), p.status)}</select></td>
+        <td><button class="btn sm quiet" data-act="del-plan" data-id="${p.id}">מחיקה</button></td></tr>`).join('')}</tbody></table></div>`
+      : ui.open === 'plan:new' ? '' : empty(S.orgs.length ? 'עוד אין שורות. מכל שיחה עם רכז יוצאות כמה.' : 'קודם מוסיפים ארגון, ואז את לוח הרכש שלו.')}
+  </section>`;
+}
+
+// Stays open after each row, on the same org: one conversation with a coordinator is usually a few rows.
+const planForm = () => `<form class="card stack" data-form="plan" style="margin-bottom:12px">
+  <div class="grid">
+    <label>ארגון<select name="org_id" required><option value="">בחירה</option>${options(S.orgs.map(o => [o.id, o.name]), ui.planOrg)}</select></label>
+    <label>מה צריך<select name="category" required><option value="">בחירה</option>${options(S.categories.map(c => [c, c]))}</select></label>
+    <label>מתי, בערך<input name="expected_on" type="date"></label>
+    <label>תקציב משוער (₪)<input name="budget" type="number" min="0" step="any" inputmode="numeric"></label>
+  </div>
+  <label>הערות<input name="notes" placeholder="למשל: טיול שנתי בצפון, 60 חניכים"></label>
+  <div class="row"><button class="btn primary">הוספה</button><button type="button" class="btn quiet" data-act="close">סיום</button></div>
+</form>`;
+
+function pendingCard(c) {
+  const said = c.claimed_org?.trim();
+  const guess = said && S.orgs.find(o => o.name.includes(said) || said.includes(o.name));
+  return `<form class="card stack" data-form="approve" data-id="${c.id}">
+    <div class="row"><b>${esc(c.name)}</b>${phoneLink(c.phone)}<span class="muted small push">${ago(c.created_at)}</span></div>
+    ${said ? `<p class="quote">בשיחה: ${esc([c.name, said, c.unit].filter(Boolean).join(', '))}</p>` : '<p class="muted small">עוד לא אמרו מאיזה ארגון</p>'}
+    <div class="grid">
+      <label>ארגון<select name="org_id" data-toggle><option value="">ארגון חדש</option>${options(S.orgs.map(o => [o.id, o.name]), guess?.id)}</select></label>
+      <label data-new-org${guess ? ' hidden' : ''}>שם הארגון החדש<input name="org_name" value="${esc(guess ? '' : said ?? '')}"></label>
+      <label>שם<input name="name" required value="${esc(c.name === 'לא ידוע' ? '' : c.name)}"></label>
+      <label>מסגרת<input name="unit" value="${esc(c.unit ?? '')}" placeholder="למשל: מכינת הזנק, עתלית"></label>
+    </div>
+    <div class="row"><button class="btn primary">לאשר</button><button type="button" class="btn quiet" data-act="chat" data-phone="${esc(c.phone)}" data-title="${esc(c.name)}">שיחה</button></div>
+  </form>`;
+}
+
+function orgCard(o, people) {
+  if (ui.open === `org:${o.id}`) return orgForm(o);
+  const url = /^https?:\/\//i.test(o.vendor_form_url ?? '') ? o.vendor_form_url : null;
+  return `<article class="card stack">
+    <div class="row"><b style="font-size:16px">${esc(o.name)}</b>${pill(o.kind)}${o.committed_next ? pill('התחייבו לבקשה הבאה', 'ok') : ''}
+      <button class="btn sm quiet push" data-act="open" data-id="org:${o.id}">עריכה</button></div>
+    <dl class="facts">
+      <div><dt>טופס הקמת ספק</dt><dd>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 42))}</a>` : o.vendor_form_url ? esc(o.vendor_form_url) : pill('חסר', 'warn')}</dd></div>
+      <div><dt>תנאי תשלום</dt><dd>${o.terms_from_eom ? 'שוטף' : 'מיום החשבונית'} +${o.terms_days}</dd></div>
+      <div><dt>מאשר תשלום</dt><dd>${esc(o.payment_approver ?? '—')}</dd></div>
+      <div><dt>נוהל 3 הצעות</dt><dd>${o.three_quotes_rule == null ? 'לא ידוע' : o.three_quotes_rule ? 'כן' : 'לא'}</dd></div>
+      <div><dt>מחזיק את הקשר</dt><dd>${OWNERS[o.owner] ?? '—'}</dd></div>
+    </dl>
+    ${o.notes ? `<p class="muted small" style="white-space:pre-wrap">${esc(o.notes)}</p>` : ''}
+    <div class="contacts">${people.map(c => `<div class="row small"><b>${esc(c.name)}</b><span class="muted">${esc([c.role, c.unit].filter(Boolean).join(' · '))}</span><span class="push">${phoneLink(c.phone)}</span></div>`).join('') || '<p class="muted small">אין אנשי קשר</p>'}
+      ${ui.open === `contact:${o.id}` ? contactForm(o.id) : `<div><button class="btn sm" data-act="open" data-id="contact:${o.id}">איש קשר חדש</button></div>`}</div>
+  </article>`;
+}
+
+function orgForm(o) {
+  return `<form class="card stack" data-form="org" data-id="${o.id ?? ''}">
+    <div class="grid">
+      <label>שם הארגון<input name="name" required value="${esc(o.name ?? '')}"></label>
+      <label>סוג<select name="kind">${options(KINDS.map(k => [k, k]), o.kind ?? 'מכינה')}</select></label>
+      <label>טופס הקמת ספק (קישור)<input name="vendor_form_url" type="url" dir="ltr" placeholder="https://" value="${esc(o.vendor_form_url ?? '')}"></label>
+      <label>ימי אשראי<input name="terms_days" type="number" min="0" max="365" value="${o.terms_days ?? 60}"></label>
+      <label>מאיזה יום סופרים<select name="terms_from_eom">${options([['true', 'שוטף, מסוף החודש'], ['false', 'מיום החשבונית']], String(o.terms_from_eom ?? true))}</select></label>
+      <label>מי מאשר תשלום<input name="payment_approver" value="${esc(o.payment_approver ?? '')}"></label>
+      <label>נוהל 3 הצעות<select name="three_quotes_rule">${options([['', 'לא ידוע'], ['true', 'כן'], ['false', 'לא']], o.three_quotes_rule ?? '')}</select></label>
+      <label>מחזיק את הקשר<select name="owner">${options([['', '—'], ...Object.entries(OWNERS)], o.owner ?? '')}</select></label>
+    </div>
+    <label class="check"><input type="checkbox" name="committed_next"${o.committed_next ? ' checked' : ''}>התחייבו לשלוח את הבקשה הבאה</label>
+    <label>הערות<textarea name="notes" rows="2">${esc(o.notes ?? '')}</textarea></label>
+    <div class="row"><button class="btn primary">שמירה</button><button type="button" class="btn quiet" data-act="close">ביטול</button></div>
+  </form>`;
+}
+
+function contactForm(orgId) {
+  return `<form class="stack" data-form="contact" data-org="${orgId}" style="margin-top:6px">
+    <div class="grid">
+      <label>שם<input name="name" required></label>
+      <label>טלפון<input name="phone" type="tel" dir="ltr" required placeholder="050-0000000"></label>
+      <label>מסגרת<input name="unit" placeholder="למשל: מכינת הזנק, עתלית"></label>
+      <label>תפקיד<input name="role" placeholder="רכז/ת, מנהל/ת"></label>
+    </div>
+    <div class="row"><button class="btn sm primary">הוספה</button><button type="button" class="btn sm quiet" data-act="close">ביטול</button></div>
+  </form>`;
+}
+
+// ---------- הקמות: supplier x org ----------
+
+function registrations() {
+  const R = S.registrations, t = today(), soon = day(Date.now() + 30 * 864e5);
+  const valid = v => !v ? '—' : v < t ? pill(`פג ב-${dmy(v)}`, 'warn') : v <= soon ? pill(`עד ${dmy(v)}`) : dmy(v);
+  return page('הקמות', `${R.filter(r => r.status === 'done').length} מוקמים · ${R.filter(r => r.status === 'sent').length} נשלחו ומחכים · ${R.filter(r => r.valid_until && r.valid_until < t).length} פגו`,
+    !R.length ? empty('עוד אין הקמות. הן נרשמות לבד כשספק נבחר או מצטרף.') : `<div class="table-wrap"><table>
+      <thead><tr><th>ספק</th><th>ארגון</th><th>מצב</th><th>מתי</th><th>בתוקף עד</th><th></th></tr></thead>
+      <tbody>${R.map(r => `<tr><td>${esc(r.suppliers?.name)}</td><td>${esc(r.orgs?.name)}</td><td>${r.status === 'done' ? pill('מוקם', 'ok') : pill('נשלח, מחכה', 'warn')}</td>
+        <td>${r.done_at ? when(r.done_at) : r.sent_at ? when(r.sent_at) : '—'}${r.sent_by ? ` · ${esc(who(r.sent_by))}` : ''}</td><td>${valid(r.valid_until)}</td>
+        <td>${r.status === 'sent' ? `<button class="btn sm" data-act="reg" data-sup="${r.supplier_id}" data-org="${r.org_id}">סימון כמוקם</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`);
+}
+
+// ---------- כסף: when each org should pay, and our commission ----------
+
+function money() {
+  const C = S.commissions, t = today(), month = t.slice(0, 7);
+  const waiting = c => !c.supplier_paid_on && !c.paid_on;
+  const groups = [
+    ['צפוי החודש', C.filter(c => waiting(c) && c.org_due_on >= t && c.org_due_on.startsWith(month))],
+    ['באיחור', C.filter(c => waiting(c) && c.org_due_on && c.org_due_on < t)],
+    ['הספק קיבל, לגבות', C.filter(c => c.supplier_paid_on && !c.paid_on)],
+    ['נגבה', C.filter(c => c.paid_on)],
+  ];
+  const state = c => c.paid_on ? pill('נגבה', 'ok') : c.supplier_paid_on ? pill('לגבות', 'primary') : c.org_due_on && c.org_due_on < t ? pill('באיחור', 'warn') : pill('צפוי');
+  const M = C.filter(c => (c.deals?.created_at ?? '').startsWith(month));   // עסקאות החודש (8ב)
+  return page('כסף', 'העמלה נגבית רק אחרי שהארגון שילם לספק והספק אישר', `
+    <section style="margin-top:0"><h2>עסקאות החודש <span class="n">${M.length}</span></h2><div class="kpis">
+      <div class="card kpi"><div class="muted small">סכום לפני מע"מ</div><div class="v">${nis(M.reduce((s, c) => s + Number(c.deals?.price_before_vat || 0), 0))}</div></div>
+      <div class="card kpi"><div class="muted small">עמלה צפויה</div><div class="v">${nis(M.reduce((s, c) => s + Number(c.amount || 0), 0))}</div><div class="muted small">ויתרנו על ${nis(M.reduce((s, c) => s + Number(c.waived || 0), 0))} בהיכרות</div></div>
+      <div class="card kpi"><div class="muted small">חדשות / חוזרות</div><div class="v">${M.filter(c => !c.deals?.is_repeat).length} / ${M.filter(c => c.deals?.is_repeat).length}</div></div>
+      <div class="card kpi"><div class="muted small">בתקופת היכרות</div><div class="v">${M.filter(c => !Number(c.rate)).length}</div></div></div></section>
+    <section><h2>תשלומים</h2>
+    <div class="kpis">${groups.map(([label, g]) => `<div class="card kpi"><div class="muted small">${label}</div><div class="v">${nis(g.reduce((s, c) => s + Number(c.amount || 0), 0))}</div><div class="muted small">${g.length} עסקאות</div></div>`).join('')}</div></section>
+    <section>${!C.length ? empty('עוד אין עסקאות') : `<div class="table-wrap"><table>
+      <thead><tr><th>ארגון</th><th>ספק</th><th>שירות</th><th>מחיר</th><th>עמלה</th><th>הארגון משלם עד</th><th>מצב</th><th></th></tr></thead>
+      <tbody>${C.map(c => { const d = c.deals ?? {}; return `<tr><td>${esc(d.requests?.orgs?.name)}</td><td>${esc(d.suppliers?.name)}</td>
+        <td>${esc(d.requests?.category ?? '')}${d.service_start ? ` · ${dmy(d.service_start)}` : ''}</td><td>${nis(d.price_before_vat)}</td>
+        <td>${Number(c.rate) ? `${nis(c.amount)} · ${Math.round(c.rate * 100)}%` : `היכרות${Number(c.waived) ? `, ויתרנו על ${nis(c.waived)}` : ''}`}</td>
+        <td>${c.org_due_on ? dmy(c.org_due_on) : '—'}</td><td>${state(c)}</td>
+        <td>${!c.supplier_paid_on ? `<button class="btn sm" data-act="paid" data-deal="${c.deal_id}" data-field="supplier_paid_on">הספק קיבל</button>`
+          : !c.paid_on && Number(c.amount) ? `<button class="btn sm" data-act="paid" data-deal="${c.deal_id}" data-field="paid_on">נגבה</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`}</section>`);
+}
+
+// ---------- הודעות: every WhatsApp message and every model call, with its cost (task 25) ----------
+
+function messages() {
+  const U = S.usage ?? [], t = today(), month = t.slice(0, 7);
+  const sum = (rows, f) => rows.reduce((a, r) => a + Number(f(r) || 0), 0);
+  const agg = rows => {
+    const out = rows.filter(r => r.kind.startsWith('wa_out')), priced = out.filter(r => r.kind !== 'wa_out');
+    return { out: sum(out, r => r.n), outCost: sum(out, r => r.cost_usd), in: sum(rows.filter(r => r.kind === 'wa_in'), r => r.n), failed: sum(out, r => r.failed),
+      priced: sum(priced, r => r.n), utility: sum(priced.filter(r => r.kind === 'wa_out_utility'), r => r.n),
+      claude: sum(rows.filter(r => r.kind === 'claude'), r => r.n), claudeCost: sum(rows.filter(r => r.kind === 'claude'), r => r.cost_usd),
+      whisper: sum(rows.filter(r => r.kind === 'whisper'), r => r.n), whisperCost: sum(rows.filter(r => r.kind === 'whisper'), r => r.cost_usd) };
+  };
+  const usd = n => `$${n.toFixed(2)}`;
+  const card = (label, rows) => { const a = agg(rows); return `<div class="card stack"><h2>${label}</h2><dl class="facts">
+    <div><dt>וואטסאפ יוצאות</dt><dd>${a.out} · ${usd(a.outCost)}</dd></div><div><dt>נכנסות</dt><dd>${a.in}</dd></div>
+    <div><dt>utility מתוך המתומחרות</dt><dd>${a.priced ? `${Math.round(a.utility / a.priced * 100)}%` : '—'}</dd></div><div><dt>נכשלו</dt><dd>${a.failed}</dd></div>
+    <div><dt>Claude</dt><dd>${a.claude} קריאות · ${usd(a.claudeCost)}</dd></div><div><dt>תמלול</dt><dd>${a.whisper} · ${usd(a.whisperCost)}</dd></div></dl></div>`; };
+  const days = [...new Set(U.map(r => r.day))].slice(0, 14);
+  return page('הודעות', 'כל הודעה בוואטסאפ וכל קריאה למודל, עם העלות. תעריפי וואטסאפ מטבלה חיצונית, עוד לא אומתו מול מטא', `
+    <div class="grid">${card('היום', U.filter(r => r.day === t))}${card('החודש', U.filter(r => r.day.startsWith(month)))}</div>
+    <section><h2>לפי יום</h2>${!days.length ? empty('עוד אין הודעות') : `<div class="table-wrap"><table>
+      <thead><tr><th>יום</th><th>יוצאות</th><th>נכנסות</th><th>נכשלו</th><th>Claude</th><th>עלות</th></tr></thead>
+      <tbody>${days.map(d => { const a = agg(U.filter(r => r.day === d)); return `<tr><td>${dmy(d)}</td><td>${a.out}</td><td>${a.in}</td><td>${a.failed}</td><td>${a.claude}</td><td>${usd(a.outCost + a.claudeCost + a.whisperCost)}</td></tr>`; }).join('')}</tbody></table></div>`}</section>`);
+}
+
+// ---------- the conversation drawer ----------
+
+async function openChat(phone, title) {
+  if (!phone) return;
+  chatWith = { phone, title };
+  $('#chat-title').innerHTML = `${esc(title || 'שיחה')}<br><span class="tel muted small" dir="ltr">${esc(tel(phone))}</span>`;
+  $('#chat').hidden = false;
+  $('#chat-log').innerHTML = '<p class="muted">טוען…</p>';
+  try {
+    const msgs = await api('GET', null, `?phone=${encodeURIComponent(phone)}`);
+    $('#chat-log').innerHTML = msgs.map(m => `<div class="msg ${m.direction === 'in' ? 'in' : 'out'}">${esc(m.template ? `[תבנית ${m.template}] ${m.body ?? ''}` : m.body ?? '')}<time>${when(m.at)}</time></div>`).join('')
+      || '<p class="muted">אין הודעות עדיין</p>';
+    $('#chat-log').scrollTop = $('#chat-log').scrollHeight;
+  } catch (e) { $('#chat-log').innerHTML = `<p class="error">${esc(e.message)}</p>`; }
+}
+
+function closeChat() { $('#chat').hidden = true; chatWith = null; }
+
+async function reply(text, form) {
+  if (busy || !chatWith) return;
+  busy = true;
+  try { await api('POST', { action: 'reply', phone: chatWith.phone, text }); form.reset(); await openChat(chatWith.phone, chatWith.title); }
+  catch (e) { toast(e.message, true); }
+  finally { busy = false; }
+}
+
+// ---------- events ----------
+
+const formData = f => Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, typeof v === 'string' ? v.trim() : v]));
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'chat') return closeChat();   // the dim backdrop
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const d = b.dataset;
+  switch (d.act) {
+    case 'open': ui.open = ui.open === d.id ? '' : d.id; return render();
+    case 'close': ui.open = ''; return render();
+    case 'ok': case 'skip': return act('approval', { id: d.id, act: d.act });
+    case 'chat': return openChat(d.phone, d.title);
+    case 'close-chat': return closeChat();
+    case 'cell': Object.assign(ui, { cat: d.cat, region: d.region }); render(); return $('#search').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    case 'clear': Object.assign(ui, { cat: '', region: '' }); return render();
+    case 'reg': return act('registration_done', { supplier_id: d.sup, org_id: d.org });
+    case 'dispatch': return act('dispatch', { id: d.id });
+    case 'table': return act('send_table', { id: d.id });
+    case 'doc': {   // the tab opens on the click itself, so the browser doesn't block it while the link is fetched
+      const w = open('', '_blank'); w.opener = null;   // a supplier's file must not be able to steer this tab
+      return api('POST', { action: 'doc_url', id: d.id }).then(r => { w.location = r.url; }).catch(e => { w.close(); toast(e.message, true); });
+    }
+    case 'paid': return act('commission', { deal_id: d.deal, field: d.field });
+    case 'del-plan': return confirm('למחוק את השורה מלוח הרכש?') && act('delete_plan', { id: d.id });
+    case 'sent': return act('lead', { id: d.id, sent: true });   // the link itself opens WhatsApp with the message ready
+    case 'unsent': return act('lead', { id: d.id, sent: false });
+    case 'more': ui.more += DAILY; return render();
+    case 'refresh': return load();
+    case 'logout': return logout();
+  }
+});
+
+document.addEventListener('submit', e => {
+  const f = e.target.closest('form[data-form]');
+  if (!f) return;
+  e.preventDefault();
+  const v = formData(f), id = f.dataset.id;
+  switch (f.dataset.form) {
+    case 'login': key = v.key; store.set(key); return show();
+    case 'draft': return act('approval', { id, act: 'ok', text: v.text });
+    case 'approve': return act('approve_contact', { id, ...v, org_id: v.org_id || null });
+    case 'org': return act('save_org', { ...v, id: id || null, terms_days: Number(v.terms_days || 0), terms_from_eom: v.terms_from_eom === 'true',
+      three_quotes_rule: v.three_quotes_rule === '' ? null : v.three_quotes_rule === 'true', committed_next: 'committed_next' in v });
+    case 'contact': return act('add_contact', { org_id: f.dataset.org, ...v });
+    case 'status': return act('supplier_status', { id, ...v, optin: 'optin' in v });
+    case 'doc': return act('doc_verify', { id, verified: true, valid_until: v.valid_until });
+    case 'supplier': { const all = new FormData(f); return act('save_supplier', { ...v, id: id || null, categories: all.getAll('categories'), regions: all.getAll('regions') }); }
+    case 'plan': ui.planOrg = v.org_id; return act('save_plan', v).then(() => { if (!ui.open) { ui.open = 'plan:new'; render(); } });
+    case 'lead': return act('lead', { id, ...v });
+    case 'reply': return reply(v.text, f);
+  }
+});
+
+document.addEventListener('input', e => {
+  const k = e.target.dataset.input;
+  if (!k) return;
+  ui[k] = e.target.value;
+  $('#results').innerHTML = results();
+});
+
+document.addEventListener('change', e => {
+  if (e.target.matches('[data-toggle]')) e.target.form.querySelector('[data-new-org]').hidden = !!e.target.value;
+  if (e.target.dataset.plan) act('save_plan', { id: e.target.dataset.plan, status: e.target.value });
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#chat').hidden) closeChat(); });
+addEventListener('hashchange', () => { ui.open = ''; render(); scrollTo(0, 0); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S && Date.now() - S.at > 30e3) load(); });
+
+show();
+</script>
+</body>
+</html>
