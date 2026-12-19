@@ -486,23 +486,24 @@ ${LANDING ? `מתאים לך? כל הפרטים כאן: ${LANDING}` : 'מתאי�
 // Whoever is logged in sees their own half of the niche: today's few, who to come back to, who hasn't answered.
 function leadLists() {
   const mine = Object.keys(OWNERS).find(k => OWNERS[k] === S.me), niche = S.suppliers.filter(s => s.categories.includes(NICHE));
-  const my = niche.filter(s => s.owner === mine && ['new', 'form_sent'].includes(s.status));
+  const my = niche.filter(s => s.owner === mine && ['new', 'form_sent', 'joined', 'active'].includes(s.status)), open = s => ['new', 'form_sent'].includes(s.status);
   const sent = my.filter(s => s.contacted_at && day(s.contacted_at) === today()).length, target = Math.min(DAILY + ui.more, DAY_MAX);
-  const fresh = my.filter(s => !s.contacted_at).sort((a, b) => a.id - b.id), todays = fresh.slice(0, Math.max(0, target - sent));
-  const due = my.filter(s => s.follow_up_on && s.follow_up_on <= today()), rest = my.filter(s => s.contacted_at && !due.includes(s));
-  return { mine, niche, sent, target, fresh, todays, due, waiting: rest.filter(s => !s.lead_grade), answered: rest.filter(s => s.lead_grade) };
+  const fresh = my.filter(s => open(s) && !s.contacted_at).sort((a, b) => a.id - b.id), todays = fresh.slice(0, Math.max(0, target - sent));
+  const due = my.filter(s => s.follow_up_on && s.follow_up_on <= today()), rest = my.filter(s => open(s) && s.contacted_at && !due.includes(s));
+  return { mine, niche, sent, target, fresh, todays, due, waiting: rest.filter(s => !s.lead_grade), answered: rest.filter(s => s.lead_grade),
+    joined: my.filter(s => !open(s) && !due.includes(s)) };   // he joined: he stays in the list, last
 }
 
 function leads() {
-  const { mine, niche, sent, target, fresh, todays, due, waiting, answered } = leadLists();
+  const { mine, niche, sent, target, fresh, todays, due, waiting, answered, joined } = leadLists();
   const mobile = s => /^9725\d{8}$/.test(s.phone ?? ''), last = {};
   for (const l of S.log) last[l.supplier_id] ??= l;   // the log comes newest first
   // One list, one card per supplier, and one form for all of it: sent or not, what he answered, when to come back, what he said.
-  const rows = [...new Set([...due, ...todays, ...waiting, ...answered])];   // what needs you today on top
+  const rows = [...new Set([...due, ...todays, ...waiting, ...answered, ...joined])];   // what needs you today on top
   const card = s => {
-    const state = due.includes(s) ? pill('לחזור היום', 'warn') : !s.contacted_at ? pill('לשלוח היום', 'primary')
+    const state = due.includes(s) ? pill('לחזור היום', 'warn') : joined.includes(s) ? pill(SUP[s.status], 'ok') : !s.contacted_at ? pill('לשלוח היום', 'primary')
       : s.lead_grade ? pill(GRADE[s.lead_grade], { a: 'ok', b: 'primary' }[s.lead_grade]) : pill('מחכה לתשובה');
-    const wa = !mobile(s) ? '' : s.contacted_at ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone)}">לשיחה בוואטסאפ</a>`
+    const wa = !mobile(s) ? '' : s.contacted_at || joined.includes(s) ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone)}">לשיחה בוואטסאפ</a>`
       : `<a class="btn sm primary" data-act="sent" data-id="${s.id}" target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone)}?text=${encodeURIComponent(pitch(s))}">לשלוח בוואטסאפ</a>`;
     return `<div class="li">
     <div class="row"><b>${esc(s.name)}</b>${state}${s.follow_up_on && !due.includes(s) ? pill(`לחזור ב-${dmy(s.follow_up_on)}`) : ''}
@@ -513,6 +514,7 @@ function leads() {
     ${ui.open === `lead:${s.id}` ? `<form class="inline" data-form="lead" data-id="${s.id}">
       <label class="check"><input type="checkbox" name="sent"${s.contacted_at ? ' checked' : ''}>נשלחה פנייה</label>
       <select name="grade" aria-label="מה ענה"><option value="">עוד אין תשובה</option>${options(Object.entries(GRADE), s.lead_grade)}</select>
+      <label class="row small" style="gap:6px;flex:0 1 auto">מצב הספק<select name="status">${options(Object.entries(SUP), s.status)}</select></label>
       <label class="row small" style="gap:6px;flex:0 1 auto">לחזור ב-<input name="follow_up_on" type="date" value="${esc(s.follow_up_on ?? '')}" style="width:170px"></label>
       <input name="note" placeholder="מה הוא אמר" aria-label="מה הוא אמר">
       <button class="btn sm primary">שמירה</button><button type="button" class="btn sm quiet" data-act="close">ביטול</button></form>` : ''}</div>`;
