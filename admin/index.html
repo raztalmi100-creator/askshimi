@@ -497,35 +497,36 @@ function leads() {
   const { mine, niche, sent, target, fresh, todays, due, waiting, answered } = leadLists();
   const mobile = s => /^9725\d{8}$/.test(s.phone ?? ''), last = {};
   for (const l of S.log) last[l.supplier_id] ??= l;   // the log comes newest first
-  const first = s => `<div class="li">
-    <div class="row"><b>${esc(s.name)}</b><span class="muted small">${esc(s.regions.join(', '))}</span>
-      <span class="push row">${phoneLink(s.phone)}${mobile(s) ? `<a class="btn sm primary" data-act="sent" data-id="${s.id}" target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone)}?text=${encodeURIComponent(pitch(s))}">לשלוח בוואטסאפ</a>`
-        : `<button class="btn sm" data-act="sent" data-id="${s.id}">התקשרתי</button>`}</span></div>
-    ${s.notes ? `<p class="muted small clamp">${esc(s.notes)}</p>` : ''}</div>`;
-  const after = s => `<div class="li">
-    <div class="row"><b>${esc(s.name)}</b>${s.lead_grade ? pill(GRADE[s.lead_grade], { a: 'ok', b: 'primary' }[s.lead_grade]) : ''}${s.follow_up_on ? pill(`לחזור ב-${dmy(s.follow_up_on)}`, s.follow_up_on <= today() ? 'warn' : '') : ''}
+  // One list, one card per supplier, and one form for all of it: sent or not, what he answered, when to come back, what he said.
+  const rows = [...new Set([...due, ...todays, ...waiting, ...answered])];   // what needs you today on top
+  const card = s => {
+    const state = due.includes(s) ? pill('לחזור היום', 'warn') : !s.contacted_at ? pill('לשלוח היום', 'primary')
+      : s.lead_grade ? pill(GRADE[s.lead_grade], { a: 'ok', b: 'primary' }[s.lead_grade]) : pill('מחכה לתשובה');
+    const wa = !mobile(s) ? '' : s.contacted_at ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone)}">לשיחה בוואטסאפ</a>`
+      : `<a class="btn sm primary" data-act="sent" data-id="${s.id}" target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone)}?text=${encodeURIComponent(pitch(s))}">לשלוח בוואטסאפ</a>`;
+    return `<div class="li">
+    <div class="row"><b>${esc(s.name)}</b>${state}${s.follow_up_on && !due.includes(s) ? pill(`לחזור ב-${dmy(s.follow_up_on)}`) : ''}
       <span class="muted small">${esc(s.regions.join(', '))}${s.contacted_at ? ` · פנייה ${ago(s.contacted_at)}` : ''}</span>
-      <span class="push row">${phoneLink(s.phone)}${mobile(s) ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone)}">לשיחה בוואטסאפ</a>` : ''}<button class="btn sm quiet" data-act="open" data-id="lead:${s.id}">מה ענה</button></span></div>
-    ${last[s.id]?.reason ? `<p class="muted small">${esc(who(last[s.id].by))}, ${when(last[s.id].at)}: ${esc(last[s.id].reason)}</p>` : ''}
+      <span class="push row">${phoneLink(s.phone)}${wa}<button class="btn sm" data-act="open" data-id="lead:${s.id}">עדכון</button></span></div>
+    ${!s.contacted_at && s.notes ? `<p class="muted small clamp">${esc(s.notes)}</p>` : ''}
+    ${s.contacted_at && last[s.id]?.reason ? `<p class="muted small">${esc(who(last[s.id].by))}, ${when(last[s.id].at)}: ${esc(last[s.id].reason)}</p>` : ''}
     ${ui.open === `lead:${s.id}` ? `<form class="inline" data-form="lead" data-id="${s.id}">
-      <select name="grade" aria-label="דירוג"><option value="">עוד אין תשובה</option>${options(Object.entries(GRADE), s.lead_grade)}</select>
-      <input name="follow_up_on" type="date" value="${esc(s.follow_up_on ?? '')}" aria-label="מתי לחזור אליו" style="flex:0 1 170px">
+      <label class="check"><input type="checkbox" name="sent"${s.contacted_at ? ' checked' : ''}>נשלחה פנייה</label>
+      <select name="grade" aria-label="מה ענה"><option value="">עוד אין תשובה</option>${options(Object.entries(GRADE), s.lead_grade)}</select>
+      <label class="row small" style="gap:6px;flex:0 1 auto">לחזור ב-<input name="follow_up_on" type="date" value="${esc(s.follow_up_on ?? '')}" style="width:170px"></label>
       <input name="note" placeholder="מה הוא אמר" aria-label="מה הוא אמר">
-      <button class="btn sm primary">שמירה</button><button type="button" class="btn sm quiet" data-act="unsent" data-id="${s.id}">לא נשלח בסוף</button><button type="button" class="btn sm quiet" data-act="close">ביטול</button></form>` : ''}</div>`;
-  const list = (rows, row, none) => rows.length ? `<div class="card list">${rows.map(row).join('')}</div>` : empty(none);
+      <button class="btn sm primary">שמירה</button><button type="button" class="btn sm quiet" data-act="close">ביטול</button></form>` : ''}</div>`;
+  };
   const stat = k => {
     const l = niche.filter(s => s.owner === k), n = f => l.filter(f).length;
     return `<tr><th>${OWNERS[k]}</th>${[l.length, n(s => s.contacted_at), n(s => s.lead_grade), ...Object.keys(GRADE).map(g => n(s => s.lead_grade === g)), n(s => ['joined', 'active'].includes(s.status))].map(v => `<td>${v}</td>`).join('')}</tr>`;
   };
-  return page('פניות', `${esc(NICHE)} · היום ${sent} מתוך ${target} · ${due.length} לחזור אליהם · ${waiting.length} עוד לא ענו`, `
-    <section><h2>לשלוח היום <span class="n">${sent} מתוך ${target}</span></h2>
+  return page('פניות', `${esc(NICHE)} · היום ${sent} מתוך ${target} · ${due.length} לחזור אליהם · ${waiting.length} מחכים לתשובה`, `
+    <section><h2>הספקים שלי <span class="n">${rows.length}</span></h2>
       <details class="card" style="margin-bottom:12px"><summary>הנוסח שיוצא ממך</summary><div class="bubble" style="margin-top:10px">${esc(pitch(fresh[0] ?? { owner: mine, regions: ['דרום'] }))}</div>
-        <p class="muted small" style="margin-top:8px">נפתח בוואטסאפ מוכן, ואפשר לשנות לפני השליחה. פנייה אחת לכל ספק: מי שלא ענה מקבל טלפון, לא הודעה שנייה.</p></details>
-      ${list(todays, first, fresh.length ? 'סיימת להיום. מחר ממשיכים עם הבאים בתור.' : 'כל הספקים שלך בנישה כבר קיבלו פנייה.')}
-      ${fresh.length > todays.length && target < DAY_MAX ? `<div class="row" style="margin-top:10px"><button class="btn sm" data-act="more">עוד ${DAILY} היום</button><span class="muted small">${fresh.length} בתור · עד ${DAY_MAX} ביום</span></div>` : ''}</section>
-    <section><h2>לחזור אליהם היום <span class="n">${due.length}</span></h2>${list(due, after, 'אין למי לחזור היום')}</section>
-    <section><h2>עוד לא ענו <span class="n">${waiting.length}</span></h2>${list(waiting, after, 'אין פניות פתוחות')}</section>
-    <section><h2>ענו <span class="n">${answered.length}</span></h2>${list(answered, after, 'עוד אין תשובות')}</section>
+        <p class="muted small" style="margin-top:8px">נפתח בוואטסאפ מוכן, ואפשר לשנות לפני השליחה. פנייה אחת לכל ספק: מי שלא ענה מקבל טלפון, לא הודעה שנייה. כל מה שקרה עם ספק נכתב ב"עדכון" שלו.</p></details>
+      ${rows.length ? `<div class="card list">${rows.map(card).join('')}</div>` : empty('אין לך ספקים בנישה הזאת')}
+      ${fresh.length > todays.length ? `<div class="row" style="margin-top:10px">${target < DAY_MAX ? `<button class="btn sm" data-act="more">עוד ${DAILY} היום</button>` : ''}<span class="muted small">${todays.length ? '' : 'סיימת את של היום. '}${fresh.length - todays.length} בתור · עד ${DAY_MAX} ביום</span></div>` : ''}</section>
     <section><h2>איפה עומדים</h2>
       <div class="table-wrap"><table><thead><tr><th>מי</th><th>בחלוקה</th><th>קיבלו פנייה</th><th>ענו</th><th>א</th><th>ב</th><th>ג</th><th>לא רלוונטי</th><th>הצטרפו</th></tr></thead>
         <tbody>${Object.keys(OWNERS).map(stat).join('')}</tbody></table></div>
@@ -766,7 +767,6 @@ document.addEventListener('click', e => {
     case 'paid': return act('commission', { deal_id: d.deal, field: d.field });
     case 'del-plan': return confirm('למחוק את השורה מלוח הרכש?') && act('delete_plan', { id: d.id });
     case 'sent': return act('lead', { id: d.id, sent: true });   // the link itself opens WhatsApp with the message ready
-    case 'unsent': return act('lead', { id: d.id, sent: false });
     case 'more': ui.more += DAILY; return render();
     case 'refresh': return load();
     case 'logout': return logout();
@@ -789,7 +789,7 @@ document.addEventListener('submit', e => {
     case 'doc': return act('doc_verify', { id, verified: true, valid_until: v.valid_until });
     case 'supplier': { const all = new FormData(f); return act('save_supplier', { ...v, id: id || null, categories: all.getAll('categories'), regions: all.getAll('regions') }); }
     case 'plan': ui.planOrg = v.org_id; return act('save_plan', v).then(() => { if (!ui.open) { ui.open = 'plan:new'; render(); } });
-    case 'lead': return act('lead', { id, ...v });
+    case 'lead': return act('lead', { id, ...v, sent: 'sent' in v });
     case 'reply': return reply(v.text, f);
   }
 });
