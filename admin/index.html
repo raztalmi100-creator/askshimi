@@ -222,7 +222,7 @@ const SUP = { new: 'חדש', form_sent: 'נשלח טופס', joined: 'הצטרף
 const KINDS = ['מכינה', 'תנועת נוער', 'עמותה', 'אחר'];
 const OWNERS = { raz: 'רז', amit: 'עמית' };
 const NICHE = 'חובש/אמבולנס', DAILY = 5, DAY_MAX = 20;   // the niche being approached now; first messages a person sends a day, and the most
-const LANDING = '';   // the landing page for suppliers. Until it is up the message only asks, and the details go in the reply
+const LANDING = 'https://raztalmi100-creator.github.io/askshimi/';   // the supplier page with the join form: only in the second message, to whoever answered
 const GRADE = { a: 'א · רוצה להצטרף', b: 'ב · מתעניין, לחזור אליו', c: 'ג · פושר', no: 'לא רלוונטי' };
 const PLAN = { open: 'פתוח', requested: 'נשלחה בקשה', closed: 'נסגר', closed_without_us: 'סגרו בלי שימי' };
 
@@ -448,7 +448,7 @@ function supRow(s, l) {
     ${ui.open === `sup:${s.id}` ? `<form class="inline" data-form="status" data-id="${s.id}">
       <select name="to" aria-label="סטטוס">${options(Object.entries(SUP), s.status)}</select>
       <input name="reason" placeholder="סיבה, או מה נאמר בשיחה" aria-label="סיבה">
-      ${s.whatsapp_optin_at ? '' : '<label class="check"><input type="checkbox" name="optin">ענה כן ל-SMS</label>'}
+      ${s.whatsapp_optin_at ? '' : '<label class="check"><input type="checkbox" name="optin">הסכים לקבל בקשות בוואטסאפ</label>'}
       <button class="btn sm primary">שמירה</button><button type="button" class="btn sm" data-act="open" data-id="supd:${s.id}">עריכת פרטים</button><button type="button" class="btn sm quiet" data-act="close">ביטול</button></form>`
       : ui.open === `supd:${s.id}` ? supForm(s) : ''}
   </div>`;
@@ -474,14 +474,18 @@ function supForm(s) {
 
 // ---------- פניות: the first WhatsApp message to each supplier in the niche, a few a day, and what came back ----------
 
-// The first message, in the sender's own voice (plan 5ב): one approach per supplier, and it ends with a question he can say yes to.
+// The first message, in the sender's own voice (plan 5ב): one approach per supplier, opening with his name, ending with a question
+// he can say yes to, and no link (a link from an unknown number reads as spam; it goes in the second message).
 // ponytail: one wording, written for the medics niche; a wording per category when the second niche starts.
 function pitch(s) {
   const amit = s.owner === 'amit', where = !s.regions.length || s.regions.includes('ארצי') ? 'בכל הארץ' : `ב${s.regions[0]}`;
-  return `היי, ${amit ? 'עמית' : 'רז'} כאן. אני מחפש חובשים ואמבולנסים ${where} שרוצים עבודות ממכינות קדם-צבאיות ומתנועות נוער.
+  return `היי ${s.contact_name || s.name || '[שם העסק]'}, ${amit ? 'עמית' : 'רז'} כאן. אני מחפש חובשים ואמבולנסים ${where} שרוצים עבודות ממכינות קדם-צבאיות ומתנועות נוער.
 ${amit ? 'השותף שלי ניהל מכינה, ולפני כל טיול רדף' : 'ניהלתי מכינה, ולפני כל טיול רדפתי'} אחרי חובש פנוי. אז הקמנו את שימי: הבקשה מגיעה אליך בוואטסאפ עם תאריך, אזור ומספר משתתפים, ונשאר רק לתת מחיר.
-${LANDING ? `מתאים לך? כל הפרטים כאן: ${LANDING}` : 'מתאים לך? אשלח את כל הפרטים.'}`;
+מתאים לך? אשלח את כל הפרטים.`;
 }
+
+// The second message, to whoever answered yes or maybe: the page with everything, and the form at its end.
+const details = () => `תודה! כל הפרטים כאן, וההרשמה בסוף הדף לוקחת שתי דקות:\n${LANDING}\nהעסקה הראשונה דרכנו בלי עמלה בכלל.`;
 
 // Whoever is logged in sees their own half of the niche: today's few, who to come back to, who hasn't answered.
 function leadLists() {
@@ -503,7 +507,9 @@ function leads() {
   const card = s => {
     const state = due.includes(s) ? pill('לחזור היום', 'warn') : joined.includes(s) ? pill(SUP[s.status], 'ok') : !s.contacted_at ? pill('לשלוח היום', 'primary')
       : s.lead_grade ? pill(GRADE[s.lead_grade], { a: 'ok', b: 'primary' }[s.lead_grade]) : pill('מחכה לתשובה');
-    const wa = !mobile(s) ? '' : s.contacted_at || joined.includes(s) ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone)}">לשיחה בוואטסאפ</a>`
+    const keen = ['a', 'b'].includes(s.lead_grade) && ['new', 'form_sent'].includes(s.status);   // answered yes or maybe, not signed up yet
+    const wa = !mobile(s) ? '' : keen ? `<a class="btn sm primary" data-act="details" data-id="${s.id}" target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone)}?text=${encodeURIComponent(details())}">לשלוח פרטים</a>`
+      : s.contacted_at || joined.includes(s) ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone)}">לשיחה בוואטסאפ</a>`
       : `<a class="btn sm primary" data-act="sent" data-id="${s.id}" target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone)}?text=${encodeURIComponent(pitch(s))}">לשלוח בוואטסאפ</a>`;
     return `<div class="li">
     <div class="row"><b>${esc(s.name)}</b>${state}${s.follow_up_on && !due.includes(s) ? pill(`לחזור ב-${dmy(s.follow_up_on)}`) : ''}
@@ -526,7 +532,7 @@ function leads() {
   return page('פניות', `${esc(NICHE)} · היום ${sent} מתוך ${target} · ${due.length} לחזור אליהם · ${waiting.length} מחכים לתשובה`, `
     <section><h2>הספקים שלי <span class="n">${rows.length}</span></h2>
       <details class="card" style="margin-bottom:12px"><summary>הנוסח שיוצא ממך</summary><div class="bubble" style="margin-top:10px">${esc(pitch(fresh[0] ?? { owner: mine, regions: ['דרום'] }))}</div>
-        <p class="muted small" style="margin-top:8px">נפתח בוואטסאפ מוכן, ואפשר לשנות לפני השליחה. פנייה אחת לכל ספק: מי שלא ענה מקבל טלפון, לא הודעה שנייה. כל מה שקרה עם ספק נכתב ב"עדכון" שלו.</p></details>
+        <p class="muted small" style="margin-top:8px">נפתח בוואטסאפ מוכן, ואפשר לשנות לפני השליחה. בלי קישור: מי שעונה "מתאים" מסומן א או ב, ואז מופיע אצלו "לשלוח פרטים" עם הקישור לדף. פנייה אחת לכל ספק: מי שלא ענה מקבל טלפון, לא הודעה שנייה. כל מה שקרה עם ספק נכתב ב"עדכון" שלו.</p></details>
       ${rows.length ? `<div class="card list">${rows.map(card).join('')}</div>` : empty('אין לך ספקים בנישה הזאת')}
       ${fresh.length > todays.length ? `<div class="row" style="margin-top:10px">${target < DAY_MAX ? `<button class="btn sm" data-act="more">עוד ${DAILY} היום</button>` : ''}<span class="muted small">${todays.length ? '' : 'סיימת את של היום. '}${fresh.length - todays.length} בתור · עד ${DAY_MAX} ביום</span></div>` : ''}</section>
     <section><h2>איפה עומדים</h2>
@@ -769,6 +775,7 @@ document.addEventListener('click', e => {
     case 'paid': return act('commission', { deal_id: d.deal, field: d.field });
     case 'del-plan': return confirm('למחוק את השורה מלוח הרכש?') && act('delete_plan', { id: d.id });
     case 'sent': return act('lead', { id: d.id, sent: true });   // the link itself opens WhatsApp with the message ready
+    case 'details': return act('lead', { id: d.id, status: 'form_sent' });   // the second message went: he has the page and its form
     case 'more': ui.more += DAILY; return render();
     case 'refresh': return load();
     case 'logout': return logout();
