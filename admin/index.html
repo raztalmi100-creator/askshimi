@@ -442,7 +442,7 @@ function supRow(s, l) {
     <div class="row"><b>${esc(s.name)}</b>${pill(SUP[s.status] ?? s.status, tone)}${s.whatsapp_optin_at ? pill('הסכים לוואטסאפ', 'ok') : ''}<span class="muted small">${esc([s.categories.join(', '), s.regions.join(', ')].filter(Boolean).join(' · '))}</span>
       <span class="push row">${s.contact_name ? `<span class="small">${esc(s.contact_name)}</span>` : ''}${phoneLink(s.phone)}<button class="btn sm quiet" data-act="open" data-id="sup:${s.id}">עדכון</button></span></div>
     ${s.notes ? `<p class="muted small clamp">${esc(s.notes)}</p>` : ''}
-    ${s.joined_at ? `<p class="muted small">הצטרף ${when(s.joined_at)}${s.terms_accepted_name ? `, חתם: ${esc(s.terms_accepted_name)}` : ''}${esc([s.legal_id && `ח.פ. ${s.legal_id}`, s.email, s.website, s.staff_count && `${s.staff_count} בצוות`, s.typical_price && `מחיר: ${s.typical_price}`, s.police_ok && 'אישורי משטרה', s.existing_clients?.length && `לקוחות קיימים: ${s.existing_clients.join(', ')}`].filter(Boolean).map(x => ` · ${x}`).join(''))}</p>` : ''}
+    ${s.joined_at ? `<p class="muted small">הצטרף ${when(s.joined_at)}${s.terms_accepted_name ? `, חתם: ${esc(s.terms_accepted_name)}` : ''}${esc([s.legal_id && `ח.פ. ${s.legal_id}`, s.email, s.website, s.staff_count && `${s.staff_count} בצוות`, s.typical_price && `מחיר: ${s.typical_price}`, s.police_ok && 'אישורי משטרה', s.cancel_policy && `ביטול: ${s.cancel_policy}`, s.existing_clients?.length && `לקוחות קיימים: ${s.existing_clients.join(', ')}`].filter(Boolean).map(x => ` · ${x}`).join(''))}</p>` : ''}
     ${docList(s)}
     ${l ? `<p class="muted small">${esc(who(l.by))}, ${when(l.at)}: ${what}${l.reason ? ` · ${esc(l.reason)}` : ''}</p>` : ''}
     ${ui.open === `sup:${s.id}` ? `<form class="inline" data-form="status" data-id="${s.id}">
@@ -467,6 +467,8 @@ function supForm(s) {
     <fieldset><legend>מה הוא נותן</legend>${boxes('categories', S.categories, s.categories)}</fieldset>
     <fieldset><legend>איפה הוא עובד</legend>${boxes('regions', S.regions, s.regions)}</fieldset>
     ${s.id ? '' : '<label>מאיפה הגיע<input name="source" placeholder="למשל: דנה, רכזת במכינת רבין"></label>'}
+    <label>דמי ביטול<input name="cancel_policy" list="cancel-policies" maxlength="120" placeholder="ריק = רגילה" value="${esc(s.cancel_policy ?? '')}"></label>
+    <datalist id="cancel-policies">${(S.cancel ?? []).map(([k, t]) => `<option value="${esc(k)}">${esc(t)}</option>`).join('')}</datalist>
     <label>הערות<textarea name="notes" rows="2">${esc(s.notes ?? '')}</textarea></label>
     <div class="row"><button class="btn primary">${s.id ? 'שמירה' : 'הוספה'}</button><button type="button" class="btn quiet" data-act="close">ביטול</button></div>
   </form>`;
