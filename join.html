@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הצטרפות לשימי</title>
+<meta property="og:title" content="שימי: אתה מרוויח, ורק אז אנחנו">
+<meta property="og:description" content="בקשות מקבוצות, ישר לוואטסאפ. בלי מנוי ובלי תשלום על פניות. העבודה הראשונה בלי עמלה.">
+<meta property="og:image" content="https://raztalmi100-creator.github.io/askshimi/shimi.jpg">
+<meta property="og:url" content="https://raztalmi100-creator.github.io/askshimi/join.html">
+<meta name="description" content="הצטרפות לרשת הספקים של שימי. בקשות להצעת מחיר מגיעות לוואטסאפ. העסקה הראשונה בלי עמלה, אחריה 10%, ורק אחרי שקיבלת את הכסף.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
+<style>
+  /* Shimi marks the trail: the white-colour-white blazes painted on rocks along every Israeli hiking trail.
+     Blue blaze = Shimi and the requests. Green blaze = your part is done. Yellow, from the avatar = attention. Red = something is missing. */
+  :root {
+    color-scheme:light;
+    --night:#fbf5e4; --rock:#fff; --rock-2:#fff; --seam:#d6ccb2;
+    --chalk:#111; --stone:#55534b;
+    --blue:#1d5fd8; --blue-ink:#1a4fb8; --green:#177a49; --sun:#ffc83d; --red:#b3261e;
+    --display:"Karantina", "Rubik", sans-serif; --text:"IBM Plex Sans Hebrew", system-ui, sans-serif;
+    --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  * { box-sizing:border-box; min-width:0; }
+  [hidden] { display:none !important; }
+  html { scroll-behavior:smooth; scroll-padding-top:24px; }
+  body { margin:0; background:var(--night); color:var(--chalk); font:17px/1.6 var(--text); overflow-x:clip; }
+  a { color:var(--blue-ink); }
+  :focus-visible { outline:3px solid var(--sun); outline-offset:3px; }
+  .wrap { max-width:1140px; margin:0 auto; padding:0 22px; }
+  h1, h2 { font-family:var(--display); font-weight:700; line-height:.98; margin:0; letter-spacing:.005em; }
+  p { margin:0 0 14px; }
+  .muted { color:var(--stone); }
+  .rock { background:var(--grain), var(--rock); border:1px solid var(--seam); }
+
+  /* The blaze: three painted stripes, a little uneven like real paint on stone */
+  .blaze { --c:var(--blue); display:inline-block; flex:none; width:20px; height:26px; background:linear-gradient(#fff 0 31%, var(--c) 31% 69%, #fff 69%); clip-path:polygon(4% 3%, 97% 0, 100% 96%, 1% 100%); }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; min-height:54px; padding:0 28px; border:0; border-radius:6px; background:var(--blue); color:#fff; font:inherit; font-weight:700; text-decoration:none; cursor:pointer; transition:transform .15s, background .15s; }
+  .btn:hover { background:#2a6ff0; }
+  .btn:active { transform:translateY(1px); }
+  .btn[disabled] { opacity:.6; cursor:wait; }
+
+
+  header .wrap { display:flex; align-items:center; gap:10px; padding-block:18px; }
+  .logo { display:flex; align-items:center; gap:10px; font:700 36px/1 var(--display); color:var(--chalk); text-decoration:none; }
+  header a.ask { margin-inline-start:auto; color:var(--stone); font-size:15px; text-decoration:none; }
+  header a.ask:hover { color:var(--chalk); }
+
+  /* Hero */
+  .hero { display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); gap:64px; align-items:center; padding-block:36px 96px; }
+  .hero h1 { font-size:clamp(56px, 6vw, 86px); margin-bottom:26px; text-wrap:balance; }
+  .hero h1 span { display:block; color:var(--stone); }
+  .lead { font-size:clamp(18px, 1.9vw, 20px); max-width:33em; color:var(--stone); }
+  .lead strong { color:var(--chalk); font-weight:500; }
+  .terms-line { font-size:clamp(18px, 1.9vw, 20px); font-weight:700; }
+  .cta { display:flex; flex-wrap:wrap; gap:14px 24px; align-items:center; margin-top:30px; }
+
+  /* The feed: requests landing, the one moment of motion on the page */
+  .feed { border-radius:16px; padding:14px; max-width:430px; margin-inline:auto; width:100%; box-shadow:0 40px 90px -40px rgb(29 95 216 / .55); }
+  .feed-top { display:flex; align-items:center; gap:10px; padding:2px 4px 12px; border-bottom:1px solid var(--seam); margin-bottom:12px; font-weight:500; }
+  .feed-top img { width:34px; height:34px; border-radius:50%; }
+  .feed-top small { display:block; color:var(--stone); font-size:13px; font-weight:400; }
+  .feed ol { list-style:none; margin:0; padding:0; display:grid; gap:9px; }
+  .req { background:var(--rock-2); border-radius:12px; border-start-start-radius:3px; padding:12px 14px; }
+  .req .tag { display:inline-flex; align-items:center; gap:7px; font-size:13px; color:var(--blue-ink); margin-bottom:2px; }
+  .req .tag .blaze { width:9px; height:12px; }
+  .req b { display:block; font-size:17px; font-weight:500; }
+  .req span.d { color:var(--stone); font-size:15px; }
+  .replies { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .replies span { text-align:center; padding:8px; border-radius:8px; border:1px solid var(--seam); color:var(--blue-ink); font-size:15px; font-weight:500; }
+  .js .req { opacity:0; transform:translateY(8px); }
+  .js .feed.in .req { opacity:1; transform:none; transition:opacity .4s, transform .5s cubic-bezier(.2,.9,.3,1.15); transition-delay:calc(var(--i) * 380ms); }
+  .sample { text-align:center; font-size:13px; color:var(--stone); margin:12px 0 0; }
+
+  section { padding-block:84px; border-top:1px solid var(--seam); }
+  .head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:12px 40px; margin-bottom:44px; }
+  .head h2 { font-size:clamp(46px, 5.6vw, 72px); }
+  .head p { margin:0; max-width:30em; color:var(--stone); }
+
+  /* How it works: a marked trail */
+  .trail { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:28px; position:relative; }
+  .trail::before { content:""; position:absolute; top:12px; inset-inline:10px 10px; border-top:2px dashed var(--seam); }
+  .trail li { position:relative; }
+  .trail .blaze { position:relative; margin-bottom:18px; box-shadow:0 0 0 8px var(--night); }
+  .trail h3 { font:700 34px/1 var(--display); margin:0 0 8px; }
+  .trail h3 i { font-style:normal; color:var(--blue-ink); margin-inline-end:8px; }
+  .trail p { color:var(--stone); margin:0; font-size:16px; }
+
+  /* The agreement in plain words */
+  .nums { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:12px; }
+  .num { border-radius:12px; padding:22px 24px; display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 22px; align-items:center; }
+  .num strong { grid-row:span 2; font:700 clamp(64px, 7vw, 92px)/.9 var(--display); }
+  .num.zero strong { color:var(--green); }
+  .num strong small { font:500 .42em var(--text); margin-inline-start:4px; }
+  .num span { font-weight:700; font-size:19px; }
+  .num small { color:var(--stone); font-size:15px; }
+  .sum { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 48px; margin:0; }
+  .sum div { display:grid; grid-template-columns:7.5em minmax(0,1fr); gap:16px; padding:18px 0; border-bottom:1px solid var(--seam); }
+  .sum dt { font-weight:700; }
+  .sum dd { margin:0; color:var(--stone); }
+  .sum dd b { color:var(--chalk); font-weight:500; }
+  .full { display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:30px; align-items:center; }
+  .full a.plain { font-weight:700; }
+
+  /* Form: the trail again, each step's blaze turns green when it's done */
+  form { display:grid; max-width:780px; }
+  fieldset { border:0; margin:0; padding:0 0 44px; padding-inline-start:60px; position:relative; }
+  fieldset::before { content:""; position:absolute; inset-inline-start:9px; top:40px; bottom:4px; border-inline-start:2px dashed var(--seam); }
+  fieldset:last-of-type::before { display:none; }
+  legend { padding:0; width:100%; }
+  .mark { position:absolute; inset-inline-start:0; top:4px; --c:var(--seam); }
+  .done .mark { --c:var(--green); }
+  .done::before { border-color:color-mix(in oklab, var(--green) 55%, var(--seam)); }
+  fieldset h3 { font:700 36px/1 var(--display); margin:0 0 8px; }
+  fieldset h3 i { font-style:normal; color:var(--stone); margin-inline-end:10px; }
+  .done h3 i { color:var(--green); }
+  fieldset > p { color:var(--stone); margin-bottom:18px; font-size:16px; }
+  .grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; }
+  .field { display:grid; gap:6px; }
+  .field.wide { grid-column:1 / -1; }
+  label, .lbl { font-weight:500; font-size:16px; }
+  .opt { color:var(--stone); font-weight:400; }
+  input[type=text], input[type=tel], input[type=email], textarea { width:100%; font:inherit; font-size:16px; color:var(--chalk); background:var(--rock); border:1px solid var(--seam); border-radius:6px; padding:13px 14px; min-height:52px; }
+  input::placeholder, textarea::placeholder { color:#6f736b; }
+  input:focus, textarea:focus { outline:none; border-color:var(--blue-ink); box-shadow:0 0 0 3px rgb(141 184 255 / .25); }
+  textarea { min-height:92px; resize:vertical; }
+  .hint { font-size:14px; color:var(--stone); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border-radius:6px; border:1px solid var(--seam); background:var(--rock); cursor:pointer; font-weight:400; user-select:none; }
+  .chip input, .pol input { position:absolute; opacity:0; width:1px; height:1px; }
+  .chip:has(:checked) { background:var(--chalk); border-color:var(--chalk); color:#fff; font-weight:500; }
+  .chip:has(:focus-visible), .pol:has(:focus-visible) { outline:3px solid var(--sun); outline-offset:2px; }
+  .pols { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+  .pol { position:relative; display:grid; gap:4px; padding:16px; border:1px solid var(--seam); border-radius:8px; background:var(--rock); cursor:pointer; font-weight:400; }
+  .pol b { font-size:17px; }
+  .pol span { color:var(--stone); font-size:15px; }
+  .pol:has(:checked) { border-color:var(--chalk); box-shadow:inset 0 0 0 1px var(--chalk); }
+  .pol:has(:checked) b::after { content:" ✓"; color:var(--green); }
+  #custom-wrap { margin-top:12px; }
+  details { border:1px solid var(--seam); border-radius:8px; padding:0 18px; margin:0 0 44px; margin-inline-start:60px; background:var(--rock); }
+  summary { cursor:pointer; min-height:56px; display:flex; align-items:center; font-weight:500; }
+  details[open] { padding-bottom:18px; }
+  input[type=file] { font:inherit; font-size:15px; color:var(--stone); max-width:100%; }
+  .radios { display:flex; flex-wrap:wrap; gap:8px 18px; }
+  .check { display:flex; gap:12px; align-items:flex-start; font-weight:400; padding:6px 0; }
+  .check input { width:22px; height:22px; margin-top:3px; accent-color:var(--green); flex:none; }
+  .sign { display:grid; gap:16px; border-radius:10px; padding:22px; }
+  .sign .field input { font-size:19px; border-color:#55502f; }
+  .err { background:rgb(255 106 85 / .13); color:var(--red); border-radius:6px; padding:12px 14px; }
+  .send { display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; }
+  .done-box { max-width:780px; border-radius:10px; border-color:var(--green); padding:30px; }
+  .done-box h3 { font:700 44px/1 var(--display); margin:0 0 12px; display:flex; gap:14px; align-items:center; }
+  .done-box h3 .blaze { --c:var(--green); }
+  .done-box ol { margin:0; padding-inline-start:22px; color:var(--stone); }
+  .done-box li { margin-bottom:6px; }
+  .done-box li b { color:var(--chalk); font-weight:500; }
+  .hp { position:absolute; inset-inline-start:-9999px; }
+
+  .blaze { filter:drop-shadow(0 0 1px rgb(0 0 0 / .55)); }
+  footer { border-top:1px solid var(--seam); padding-block:28px 44px; color:var(--stone); font-size:15px; }
+  footer .wrap { display:flex; flex-wrap:wrap; gap:8px 22px; align-items:center; }
+  footer a { color:inherit; }
+
+  @media (max-width:900px) {
+    .hero { grid-template-columns:minmax(0,1fr); gap:36px; padding-block:12px 64px; }
+    .trail { grid-template-columns:minmax(0,1fr); gap:26px; padding-inline-start:46px; }
+    .trail::before { top:6px; bottom:6px; inset-inline:9px auto; border-top:0; border-inline-start:2px dashed var(--seam); }
+    .trail .blaze { position:absolute; inset-inline-start:-46px; top:2px; margin:0; }
+    .sum, .nums { grid-template-columns:minmax(0,1fr); }
+  }
+  @media (max-width:560px) {
+    body { font-size:16px; }
+    .hero h1 { font-size:clamp(54px, 15vw, 70px); }
+    .sum div { grid-template-columns:minmax(0,1fr); gap:2px; }
+    .grid, .pols { grid-template-columns:minmax(0,1fr); }
+    fieldset { padding-inline-start:44px; }
+    details { margin-inline-start:0; }
+    section { padding-block:60px; }
+    .btn { width:100%; }
+    .num { padding:18px; }
+  }
+  @media (prefers-reduced-motion:reduce) { *, *::before { animation:none !important; transition:none !important; } html { scroll-behavior:auto; } }
+
+  /* First screen: the real WhatsApp conversation a supplier has with Shimi, played as an example. */
+  .top { background:#fcc739; color:#111; }
+  .top .logo { color:#111; } .top header a.ask, .top header a.ask:hover { color:#111; text-decoration:underline; }
+  .hero2 { display:grid; grid-template-columns:1fr minmax(0,460px); gap:56px; align-items:center; padding-block:8px 56px; }
+  .hero2 h1 { font-size:clamp(50px, 7vw, 104px); margin-bottom:14px; text-wrap:balance; }
+  .hero2 .say p { font-size:19px; font-weight:500; margin-bottom:24px; }
+  /* An iPhone: titanium edge, black bezel, island, side keys, home bar */
+  .phone { position:relative; width:330px; height:690px; margin-inline:auto; padding:11px; border-radius:58px; background:#0b0b0c; box-shadow:0 0 0 3px #8d8a84, 0 0 0 4px #4b4945, 0 34px 60px -22px rgb(60 35 0 / .6); }
+  .phone .keys { position:absolute; left:-7px; top:150px; width:4px; height:58px; border-radius:3px 0 0 3px; background:#6b6863; box-shadow:0 72px 0 #6b6863, 0 -52px 0 -0px #6b6863; clip-path:inset(-26px 0 -76px 0); }
+  .phone::after { content:""; position:absolute; right:-7px; top:190px; width:4px; height:92px; border-radius:0 3px 3px 0; background:#6b6863; }
+  .screen { height:100%; display:flex; flex-direction:column; overflow:hidden; border-radius:47px; background:#efe9df; }
+  .bar { direction:ltr; display:flex; align-items:center; justify-content:space-between; height:50px; flex:none; padding:4px 24px 0 32px; background:#fff; font-weight:700; font-size:15px; position:relative; } .bar i { position:absolute; left:50%; top:11px; width:92px; height:27px; margin-left:-46px; border-radius:14px; background:#0b0b0c; }
+  .home { flex:none; width:118px; height:5px; border-radius:3px; background:#111; margin:0 auto 8px; } .back { flex:none; }
+  .wa-top { display:flex; align-items:center; gap:10px; padding:4px 14px 9px; background:#fff; border-bottom:1px solid #ddd6c8; } .wa-top img { border-radius:50%; } .wa-top div { flex:1; line-height:1.25; } .wa-top small { display:block; color:#5c5c5c; font-size:13px; }
+  .wa-top button { font:inherit; font-size:14px; min-height:40px; padding:0 10px; border:0; background:none; color:#0b6e4f; font-weight:700; cursor:pointer; }
+  .wa-chat { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:7px; overscroll-behavior:contain; }
+  .msg { max-width:88%; background:#fff; border-radius:12px; border-start-start-radius:3px; padding:8px 11px; font-size:15px; line-height:1.42; white-space:pre-line; align-self:flex-start; box-shadow:0 1px 1px rgb(0 0 0 / .12); animation:pop .28s cubic-bezier(.2,.9,.3,1.15) both; }
+  .msg.me { align-self:flex-end; background:#d9fdd3; border-radius:12px; border-end-end-radius:3px; }
+  .msg.dots { letter-spacing:3px; color:#777; }
+  .wa-btn { display:block; width:88%; min-height:44px; border:0; border-radius:10px; background:#fff; color:#0b6e4f; font:inherit; font-size:15px; font-weight:700; text-align:center; text-decoration:none; line-height:44px; padding:0; cursor:pointer; box-shadow:0 1px 1px rgb(0 0 0 / .12); animation:pop .28s both; flex:none; } .wa-btn[disabled] { color:#777; cursor:default; } .wa-btn.join { background:#0b6e4f; color:#fff; width:100%; }
+  .wa-in { display:flex; gap:8px; padding:8px 10px 10px; max-width:none; } .wa-in input { flex:1; min-height:44px; border-radius:22px; border:0; background:#fff; padding:8px 16px; } .wa-in input:disabled { opacity:1; } .wa-in button { font:inherit; font-weight:700; min-height:44px; padding:0 16px; border:0; border-radius:22px; background:#0b6e4f; color:#fff; cursor:pointer; } .wa-in button:disabled { background:#a9b8b0; color:#222; }
+  @keyframes pop { from { opacity:0; transform:translateY(10px) scale(.97); } }
+  @media (max-width:900px) { .hero2 { grid-template-columns:minmax(0,1fr); gap:0; padding-block:0 24px; } .hero2 .say p { margin-bottom:12px; font-size:17px; line-height:1.45; } .hero2 h1 { margin-bottom:8px; } .wide-only { display:none; } .phone { width:306px; height:600px; margin-top:6px; } .top header .wrap { padding-block:10px; } }
+  .pick { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-weight:700; margin-bottom:14px; }
+  .pick select { font:inherit; min-height:46px; padding:0 12px; background:#fff; color:#111; border:3px solid #111; border-radius:10px; flex:1; max-width:260px; }
+  .story { display:grid; grid-template-columns:150px minmax(0,1fr); gap:36px; align-items:start; } .story img { border-radius:50%; border:4px solid #111; }
+  .story h2 { font-size:clamp(46px, 5.6vw, 72px); margin-bottom:18px; } .story p { font-size:19px; max-width:36em; }
+  .need { border-radius:12px; border:3px solid #111; padding:20px; margin:0 0 44px; margin-inline-start:60px; } .need ul { margin:10px 0; padding-inline-start:22px; }
+  @media (max-width:560px) { .need { margin-inline-start:0; } .story { grid-template-columns:minmax(0,1fr); gap:18px; } .story img { width:96px; height:96px; } }
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+
+<div class="top">
+<header><div class="wrap">
+  <a class="logo" href="#"><span class="blaze" aria-hidden="true"></span>שימי</a>
+  <a class="ask" href="https://wa.me/972552636185">שאלה? כתוב לשימי</a>
+</div></header>
+<main>
+<div class="wrap hero2">
+  <div class="say">
+    <h1>אתה מרוויח, ורק אז אנחנו.</h1>
+    <p>בקשות מקבוצות שמחפשות בדיוק את מה שאתה עושה, ישר לוואטסאפ. בלי מנוי ובלי תשלום על פניות. העבודה הראשונה בלי עמלה, מהשנייה 10%.</p>
+    <label class="pick">מה אתה עושה? <select id="kind"></select></label>
+    <a class="btn wide-only" href="#join">להצטרפות, 3 דקות</a>
+  </div>
+  <div class="phone"><i class="keys" aria-hidden="true"></i><div class="screen">
+    <div class="bar" aria-hidden="true"><span>9:41</span><i></i><svg width="62" height="14" viewBox="0 0 62 14" fill="#111"><rect x="0" y="9" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="8" rx="1"/><rect x="10" y="3" width="3" height="11" rx="1"/><rect x="15" y="0" width="3" height="14" rx="1"/><path d="M29 14l-2.6-3.1a4 4 0 0 1 5.2 0zM24 8a7.6 7.6 0 0 1 10 0l-1.5 1.8a5.300 5.300 0 0 0-7 0zM21.500 5a11.400 11.400 0 0 1 15 0L35 6.800a9 9 0 0 0-12 0z"/><rect x="40.500" y="1.500" width="18" height="11" rx="3.500" fill="none" stroke="#111"/><rect x="42" y="3" width="15" height="8" rx="2"/><rect x="60" y="5" width="2" height="4" rx="1"/></svg></div>
+    <div class="wa-top"><svg class="back" width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="#111" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg><img src="shimi.jpg" alt="" width="40" height="40"><div><b>שימי</b><small id="wa-state">הדגמה</small></div><button type="button" id="again" aria-label="להתחיל את ההדגמה מחדש">מחדש</button></div>
+    <div class="wa-chat" id="chat" role="log" aria-label="שיחה לדוגמה עם שימי" tabindex="0"></div>
+    <form class="wa-in" id="s2"><label for="amount" class="hp">המחיר שלך, כולל מע"מ</label><input id="amount" type="text" inputmode="numeric" maxlength="6" placeholder="הודעה" disabled><button id="go" disabled aria-label="שליחת המחיר">שליחה</button></form>
+    <i class="home" aria-hidden="true"></i></div>
+  </div>
+</div>
+</div>
+
+<section id="story"><div class="wrap story">
+  <img src="shimi.jpg" alt="" width="150" height="150">
+  <div>
+    <h2>לפני כל טיול הייתי הופך למוקדן.</h2>
+    <p>אני רז. ניהלתי מכינה. באתי בשביל החניכים, ומצאתי את עצמי רודף אחרי הסעה, קייטרינג וחובש. מתקשר, משאיר הודעה, מחכה. ואז מתחיל שוב מההתחלה.</p>
+    <p><b>הלוגיסטיקה שאבה אותי, ולחניכים לא נשאר לי זמן.</b> כל רכז מכיר את זה.</p>
+    <p>וגם אחרי כל הטלפונים, לא באמת ידעתי. אם המחיר הוגן. אם הספק טוב. את מי בכלל שואלים. כמה פעמים נכוויתי, וכשספק לא עומד במילה שלו, מי שעומד מול החניכים זה אני.</p>
+    <p><b>ובאותו זמן היו ספקים מצוינים, שפשוט לא ידעתי שהם קיימים.</b></p>
+    <p>בשביל שני הצדדים האלה הקמתי את שימי, יחד עם השותף שלי, עמית חן. הרכז כותב פעם אחת מה הוא צריך. הספק מקבל בקשה ברורה ונותן מחיר. ואחרי העבודה הרכז מדרג, כדי שהבא אחריו ידע את מי הוא מזמין.</p>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <div class="head"><h2>איך זה עובד</h2></div>
+  <ol class="trail">
+    <li><span class="blaze" aria-hidden="true"></span><h3><i>1</i>בקשה מגיעה</h3><p>תאריך, מקום, כמה אנשים ומה צריך. רק מהתחום והאזור שסימנת.</p></li>
+    <li><span class="blaze" aria-hidden="true"></span><h3><i>2</i>אתה נותן מחיר</h3><p>כותב סכום ומה כלול בו. לא מתאים לך, לוחץ "לא הפעם".</p></li>
+    <li><span class="blaze" aria-hidden="true"></span><h3><i>3</i>הלקוח בוחר</h3><p>הוא רואה את המחיר, מה כלול בו ואת הדירוג שלך מעבודות קודמות.</p></li>
+    <li><span class="blaze" aria-hidden="true" style="--c:var(--green)"></span><h3><i>4</i>עושים את העבודה</h3><p>הלקוח משלם לך. את העמלה מעבירים לנו אחרי שהכסף אצלך.</p></li>
+  </ol>
+</div></section>
+
+<section id="summary"><div class="wrap">
+  <div class="head"><h2>על מה אתה חותם</h2><p>בקצרה. אם משהו כאן לא מסתדר עם ההסכם המלא, ההסכם קובע.</p></div>
+  <div class="nums">
+    <div class="num zero rock"><strong>0<small>₪</small></strong><span>העסקה הראשונה</span><small>עליה לא משלמים עמלה.</small></div>
+    <div class="num rock"><strong>10%</strong><span>מהעסקה השנייה</span><small>מהמחיר לפני מע"מ, על עבודות שהגיעו דרך שימי.</small></div>
+  </div>
+  <dl class="sum">
+    <div><dt>מתי משלמים</dt><dd><b>עד 14 יום אחרי שהלקוח שילם לך.</b> שילם רק חלק? העמלה רק על החלק הזה.</dd></div>
+    <div><dt>ביטולים</dt><dd><b>אתה קובע את דמי הביטול שלך,</b> והלקוח רואה אותם לפני שהוא בוחר בך. הכסף עובר ישר אליך.</dd></div>
+    <div><dt>האחריות שלך</dt><dd>העבודה באחריותך, כולל רישיונות וביטוח.</dd></div>
+    <div><dt>מה עושה שימי</dt><dd>מביא בקשות, <b>ממלא בשבילך את טופס הקמת הספק</b> אצל כל לקוח, ומבקש מהלקוח לדרג אותך.</dd></div>
+    <div><dt>אם נשנה משהו</dt><dd><b>נודיע לך 30 יום מראש.</b> לא מתאים לך? אפשר לצאת לפני שהשינוי נכנס לתוקף.</dd></div>
+    <div><dt>מי עומד מאחורי שימי</dt><dd>רז תלמי ועמית חן, עד שתוקם חברה. כשהיא תאשר את ההסכם, הוא יעבור אליה.</dd></div>
+  </dl>
+  <div class="full">
+    <a class="plain" href="supplier-terms.html" target="_blank" rel="noopener">ההסכם המלא</a>
+  </div>
+</div></section>
+
+<section id="join"><div class="wrap">
+  <div class="head"><h2>ההצטרפות</h2><p>את המסמכים אפשר לשלוח גם אחר כך, אבל צריך אותם לפני העבודה הראשונה.</p></div>
+
+  <form id="join-form" novalidate>
+    <div class="hp" aria-hidden="true"><label for="company_url">לא למילוי</label><input id="company_url" name="company_url" tabindex="-1" autocomplete="off"></div>
+    <input type="hidden" id="terms_version" name="terms_version" value="2026-12-25">
+
+    <fieldset data-step="1">
+      <legend><span class="blaze mark" aria-hidden="true"></span><h3><i>1</i>העסק</h3></legend>
+      <p>למספר הזה יגיעו הבקשות. אפשר לתת מספר של המשרד או של מי שמשבץ.</p>
+      <div class="grid">
+        <div class="field"><label for="business">שם העסק</label><input type="text" id="business" name="business" autocomplete="organization" required></div>
+        <div class="field"><label for="contact">השם שלך</label><input type="text" id="contact" name="contact" autocomplete="name" required></div>
+        <div class="field"><label for="phone">טלפון לבקשות</label><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="05X-XXX-XXXX" required></div>
+        <div class="field"><label for="email">מייל, לחשבוניות</label><input type="email" id="email" name="email" autocomplete="email" required></div>
+      </div>
+    </fieldset>
+
+    <fieldset data-step="2">
+      <legend><span class="blaze mark" aria-hidden="true"></span><h3><i>2</i>מה אתה מספק, ואיפה</h3></legend>
+      <p>תקבל רק בקשות שמתאימות לתחום ולאזור שסימנת.</p>
+      <div class="field wide">
+        <span class="lbl" id="cat-l">תחומים</span>
+        <div class="chips" role="group" aria-labelledby="cat-l" id="cats"></div>
+        <input type="text" id="categories_other" name="categories_other" placeholder="משהו אחר? כתוב כאן" aria-label="תחום אחר">
+      </div>
+      <div class="field wide" style="margin-top:18px">
+        <span class="lbl" id="reg-l">אזורים</span>
+        <div class="chips" role="group" aria-labelledby="reg-l" id="regs"></div>
+      </div>
+    </fieldset>
+
+    <div class="need rock" id="need">
+      <b>מה נצטרך ממך לפני העבודה הראשונה</b>
+      <ul id="need-list"></ul>
+      <p class="hint">אפשר להירשם עכשיו ולשלוח בוואטסאפ אחר כך. בלי זה לא נוכל להתחיל להעביר לך בקשות.</p>
+        <div class="field wide"><span class="lbl" id="police-l">לצוות יש אישורי משטרה לעבודה עם קטינים?</span>
+          <div class="radios" role="radiogroup" aria-labelledby="police-l">
+            <label class="check"><input type="radio" id="police-yes" name="police_approval" value="כן">כן</label>
+            <label class="check"><input type="radio" id="police-no" name="police_approval" value="לא">לא</label>
+            <label class="check"><input type="radio" id="police-na" name="police_approval" value="לא רלוונטי">לא רלוונטי</label>
+          </div>
+        </div>
+    </div>
+
+    <fieldset data-step="3">
+      <legend><span class="blaze mark" aria-hidden="true"></span><h3><i>3</i>מדיניות הביטול שלך</h3></legend>
+      <p>זה מה שהלקוח ישלם לך אם הוא מבטל. אפשר לשנות אחר כך בהודעה.</p>
+      <div class="pols" role="radiogroup" aria-label="מדיניות ביטול">
+        <label class="pol"><input type="radio" id="pol-std" name="cancel_policy" value="רגילה" checked><b>רגילה</b><span>10% עד 72 שעות לפני. 50% בין 24 ל-72 שעות. 100% בפחות מ-24 שעות, או כשלא הופיעו.</span></label>
+        <label class="pol"><input type="radio" id="pol-soft" name="cancel_policy" value="גמישה"><b>גמישה</b><span>בלי חיוב עד 72 שעות לפני. 50% בין 24 ל-72 שעות. 100% בפחות מ-24 שעות.</span></label>
+        <label class="pol"><input type="radio" id="pol-hard" name="cancel_policy" value="מחמירה"><b>מחמירה</b><span>25% עד שבוע לפני. 50% בין 72 שעות לשבוע. 100% בפחות מ-72 שעות.</span></label>
+        <label class="pol"><input type="radio" id="pol-own" name="cancel_policy" value="own"><b>משלי</b><span>תכתוב במילים שלך.</span></label>
+      </div>
+      <div class="field" id="custom-wrap" hidden><label for="cancel_custom">מדיניות הביטול שלך</label><textarea id="cancel_custom" name="cancel_custom" maxlength="120" placeholder="למשל: ביטול עד 5 ימים לפני בלי חיוב, אחר כך 50%"></textarea></div>
+    </fieldset>
+
+    <details>
+      <summary>עוד פרטים ומסמכים <span class="opt">&nbsp;(לא חובה עכשיו)</span></summary>
+      <div class="grid">
+        <div class="field"><label for="tax_id">ח.פ. או מספר עוסק</label><input type="text" id="tax_id" name="tax_id" inputmode="numeric"></div>
+        <div class="field"><label for="website">אתר או עמוד פייסבוק</label><input type="text" id="website" name="website"></div>
+        <div class="field"><label for="staff_count">כמה אנשי צוות או כלי רכב</label><input type="text" id="staff_count" name="staff_count" inputmode="numeric"></div>
+        <div class="field"><label for="typical_price">מחיר טיפוסי</label><input type="text" id="typical_price" name="typical_price" placeholder="ליום, לאדם או לאירוע"></div>
+        <p class="hint field wide">מסמכים: צילום או PDF, עד 10MB לקובץ. אפשר גם לשלוח אחר כך בוואטסאפ.</p>
+        <div class="field"><label for="doc_osek">תעודת עוסק או ח.פ.</label><input type="file" id="doc_osek" name="doc_osek" accept="image/*,.pdf"></div>
+        <div class="field"><label for="doc_books">אישור ניהול ספרים</label><input type="file" id="doc_books" name="doc_books" accept="image/*,.pdf"></div>
+        <div class="field"><label for="doc_tax">אישור ניכוי מס במקור</label><input type="file" id="doc_tax" name="doc_tax" accept="image/*,.pdf"></div>
+        <div class="field"><label for="doc_bank">אישור ניהול חשבון בנק</label><input type="file" id="doc_bank" name="doc_bank" accept="image/*,.pdf"></div>
+        <div class="field wide"><label for="doc_other">רישיונות וביטוח <span class="opt">(למשל רישיון עסק, רישיון הסעות, רישיון שמירה)</span></label><input type="file" id="doc_other" name="doc_other" accept="image/*,.pdf" multiple></div>
+        <div class="field wide"><label for="notes">עוד משהו שכדאי שנדע</label><textarea id="notes" name="notes"></textarea></div>
+      </div>
+    </details>
+
+    <fieldset data-step="4">
+      <legend><span class="blaze mark" aria-hidden="true"></span><h3><i>4</i>חתימה</h3></legend>
+      <p>הלחיצה על הכפתור היא החתימה.</p>
+      <div class="sign rock">
+        <label class="check"><input type="checkbox" id="optin" name="optin" value="כן" required>אני מסכים לקבל משימי בקשות להצעות מחיר ועדכונים בוואטסאפ, ב-SMS ובמייל. אפשר להפסיק בכל רגע.</label>
+        <label class="check"><input type="checkbox" id="terms" name="terms" value="כן" required><span>קראתי את <a href="supplier-terms.html" target="_blank" rel="noopener">הסכם ההצטרפות</a> (גרסה 2026-12-25) ואת <a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a>, ואני מסכים להם בשם העסק, כולל עיבוד המידע גם מחוץ לישראל.</span></label>
+        <div class="field"><label for="signed_name">שם מלא של החותם</label><input type="text" id="signed_name" name="signed_name" autocomplete="name" required></div>
+        <p class="opt">מסירת הפרטים היא מרצונך, ובלי שדות החובה אי אפשר להצטרף. הפרטים נשמרים אצל מפעילי שימי, רז תלמי ועמית חן, כדי לשלוח לך בקשות, לגבות עמלה ולהעביר את פרטיך לארגון שבחר בך. הם נשמרים ומעובדים גם אצל ספקי הענן שלנו באירופה ובארצות הברית. אפשר לבקש לראות אותם, לתקן אותם או למחוק: <a href="mailto:askshimi1@gmail.com">askshimi1@gmail.com</a>.</p>
+        <p class="err" id="join-error" role="alert" hidden></p>
+        <div class="send"><button class="btn" type="submit" id="send">חותם ומצטרף</button></div>
+      </div>
+    </fieldset>
+  </form>
+  <div class="done-box rock" id="join-done" hidden tabindex="-1"></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span class="blaze" aria-hidden="true"></span>
+  <span>שימי (בהקמה), רז תלמי ועמית חן</span>
+  <a href="supplier-terms.html">הסכם ההצטרפות</a>
+  <a href="terms.html">תנאי שימוש לארגונים</a>
+  <a href="privacy.html">פרטיות</a>
+  <a href="accessibility.html">נגישות</a>
+  <a href="mailto:askshimi1@gmail.com">askshimi1@gmail.com</a>
+</div></footer>
+
+<script>
+{
+  const CATS = [['הסעה', 'הסעות'], ['לינה', 'לינה'], ['אבטחה', 'אבטחה'], ['חובש/אמבולנס', 'חובש או אמבולנס'], ['אוכל', 'אוכל וקייטרינג'], ['סדנאות', 'סדנאות'], ['הרצאה', 'הרצאות'], ['מאמן כושר', 'כושר וקרב מגע'], ['חולצות', 'חולצות ומיתוג'], ['דפוס ומתנות', 'מתנות ודפוס']];
+  const REGS = [['ארצי', 'כל הארץ'], ['צפון', 'צפון'], ['חיפה', 'חיפה והקריות'], ['מרכז', 'מרכז והשרון'], ['ירושלים', 'ירושלים והסביבה'], ['שפלה', 'שפלה'], ['דרום', 'דרום'], ['אילת והערבה', 'אילת והערבה']];
+  const chips = (name, list) => list.map(([v, t], i) => `<label class="chip"><input type="checkbox" id="${name}-${i}" name="${name}" value="${v}">${t}</label>`).join('');
+  document.getElementById('cats').innerHTML = chips('categories', CATS);
+  document.getElementById('regs').innerHTML = chips('regions', REGS);
+
+  // The one moment of motion: the requests land one after another.
+
+  const form = document.getElementById('join-form'), err = document.getElementById('join-error');
+  const val = k => String(new FormData(form).get(k) ?? '').trim();
+  const custom = document.getElementById('custom-wrap');
+  const emailOk = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'));
+
+  // A step's blaze turns green once what it asks for is there.
+  const ready = {
+    1: () => val('business') && val('contact') && val('phone').replace(/\D/g, '').length >= 9 && emailOk(),
+    2: () => (form.querySelector('[name=categories]:checked') || val('categories_other')) && form.querySelector('[name=regions]:checked'),
+    3: () => ready[1]() && ready[2]() && (!document.getElementById('pol-own').checked || val('cancel_custom')),
+    4: () => form.optin.checked && form.terms.checked && val('signed_name'),
+  };
+  const mark = () => {
+    for (const [n, ok] of Object.entries(ready)) form.querySelector(`[data-step="${n}"]`).classList.toggle('done', !!ok());
+    custom.hidden = !document.getElementById('pol-own').checked;
+  };
+  form.addEventListener('input', mark);
+  form.addEventListener('change', mark);
+
+  const fail = msg => { err.textContent = msg; err.hidden = false; err.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  const JOIN_URL = ['localhost', '127.0.0.1'].includes(location.hostname) ? '/join' : 'https://uaxnppucuimyvfkpxshj.supabase.co/functions/v1/join';
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    err.hidden = true;
+    const fd = new FormData(form), need = [];
+    if (!(val('business') && val('contact') && val('phone').replace(/\D/g, '').length >= 9)) need.push('שם העסק, השם שלך וטלפון');
+    if (!emailOk()) need.push('מייל תקין');
+    if (!ready[2]()) need.push('תחום ואזור');
+    const pol = fd.get('cancel_policy') === 'own' ? String(fd.get('cancel_custom') ?? '').trim() : fd.get('cancel_policy');
+    if (!fd.get('police_approval')) need.push('תשובה על אישורי משטרה');
+    if (!pol) need.push('מדיניות הביטול שלך');
+    if (!form.optin.checked || !form.terms.checked) need.push('שתי ההסכמות');
+    if (!val('signed_name')) need.push('שם החותם');
+    if (need.length) return fail(`חסר: ${need.join(', ')}.`);
+    const big = [...fd.values()].filter(v => v instanceof File && v.size > 10 * 1024 * 1024).map(v => v.name);
+    if (big.length) return fail(`הקבצים האלה גדולים מ-10MB: ${big.join(', ')}. אפשר לצלם שוב בקטן יותר, או לשלוח אחר כך בוואטסאפ.`);
+    const btn = document.getElementById('send');
+    btn.disabled = true; btn.textContent = 'שולח…';
+    try {
+      const res = await fetch(JOIN_URL, { method: 'POST', body: fd });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error ?? `השרת החזיר שגיאה ${res.status}. אפשר לנסות שוב.`);
+      const done = document.getElementById('join-done');
+      const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+      done.innerHTML = `<h3><span class="blaze" aria-hidden="true"></span>תודה, ${esc(j.name)}. קיבלנו.</h3><p>${j.docs ? `${j.docs} מסמכים התקבלו. ` : ''}${j.skipped?.length ? `לא נקלטו כי הם גדולים מדי: ${esc(j.skipped.join(', '))}. אפשר לשלוח אותם בוואטסאפ. ` : ''}מה קורה עכשיו:</p><ol><li><b>שמור את 055-2636185 באנשי הקשר בשם "שימי".</b> ממנו יגיעו הבקשות.</li><li>עמית או רז מתקשרים לאשר את הפרטים.</li><li>${j.docs ? 'בודקים את המסמכים.' : 'שולחים לנו את המסמכים בוואטסאפ.'}</li><li>הבקשה הראשונה באזור שלך מגיעה לוואטסאפ, עם כפתור "מגיש הצעה".</li></ol><p>כדאי לשמור עותק של <a href="supplier-terms.html" target="_blank" rel="noopener">ההסכם שחתמת עליו</a> (גרסה ${esc(form.terms_version.value)}).</p>`;
+      form.hidden = true; done.hidden = false; done.focus();
+      form.reset();
+    } catch (e) {
+      fail(e.message === 'Failed to fetch' ? 'הטופס לא נשלח: אין חיבור לשרת. אפשר לנסות שוב בעוד רגע, או לכתוב לנו בוואטסאפ.' : e.message);
+      btn.disabled = false; btn.textContent = 'חותם ומצטרף';
+    }
+  });
+  mark();
+}
+</script>
+<script>
+{
+  // One page for every trade: ?c=<key> picks the sample request and the box already ticked in the form.
+  // The messages are the ones Shimi really sends (templates.mjs, supplier.mjs, table.mjs), a little shorter.
+  const $ = id => document.getElementById(id), nis = n => n.toLocaleString('en-US'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const KINDS = { medic: ['חובש/אמבולנס', 'חובש או אמבולנס', 'חובש צמוד לטיול, 3 ימים', '12–14.1', 'הרי ירושלים', '40 משתתפים', 3500, 'תיק חובש ונסיעות'],
+    bus: ['הסעה', 'הסעות', '2 אוטובוסים של 50 מקומות', '14.1', 'ירושלים, מצפה רמון וחזרה', '90 משתתפים', 7000, 'נהגים ודלק'],
+    stay: ['לינה', 'לינה', 'לינה, שני לילות', '14–16.1', 'הנגב', '60 משתתפים', 9000, 'חשמל, מקלחות ומטבח'],
+    food: ['אוכל', 'אוכל וקייטרינג', 'ארוחת ערב כשרה', '20.1', 'חיפה', '60 משתתפים', 4700, 'משלוח וכלים'],
+    workshop: ['סדנאות', 'סדנאות', 'סדנת גיבוש, ערב אחד', '3.2', 'מרכז', '40 משתתפים', 2900, 'שני מדריכים וציוד'],
+    shirts: ['חולצות', 'חולצות ומיתוג', '70 חולצות עם הדפס', 'עד 1.2', 'משלוח לגליל', '70 משתתפים', 3300, 'הדפס ומשלוח'],
+    gifts: ['דפוס ומתנות', 'מתנות ודפוס', '60 מתנות לסיום', 'עד 1.2', 'משלוח לירושלים', '60 משתתפים', 2800, 'אריזה ומשלוח'],
+    other: ['', 'משהו אחר', 'שירות לטיול, יום אחד', '12.1', 'הרי ירושלים', '40 משתתפים', 3500, 'הכול'] };
+  // Same texts as NEEDS in supabase/functions/_shared/rules.mjs; join.test.mjs compares them.
+  const NEEDS = { all: ['תעודת עוסק או ח.פ.', 'ביטוח צד שלישי, וחבות מעבידים אם יש לך עובדים'], 'חובש/אמבולנס': ['תעודת חובש או פרמדיק בתוקף, לכל מי שמגיע', 'לאמבולנס: הרישיונות של הרכב'], 'הסעה': ['רישיון להסעת נוסעים', 'ביטוח ורישיון בתוקף לרכבים'], 'לינה': ['רישיון עסק, אם המקום חייב בו'], 'אוכל': ['רישיון עסק, אם העסק חייב בו', 'תעודת כשרות, אם אתה מציע אוכל כשר'], 'אבטחה': ['רישיון לשירותי שמירה', 'רישיון נשק ותעודת מאבטח טיולים, כשהעבודה דורשת'], 'סדנאות': ['הסמכת הדרכה, אם הפעילות דורשת'], 'מאמן כושר': ['תעודת מדריך או מאמן'] };
+  const boxes = [...document.querySelectorAll('[name=categories]')];
+  const needs = () => { const on = boxes.filter(b => b.checked).map(b => b.value); $('need-list').replaceChildren(...[...NEEDS.all, ...on.flatMap(k => NEEDS[k] ?? [])].map(t => { const li = document.createElement('li'); li.textContent = t; return li; })); };
+
+  const chat = $('chat'), amount = $('amount'), go = $('go');
+  let run = 0, k = 'medic', idle;
+  const add = el => { chat.append(el); chat.scrollTop = chat.scrollHeight; return el; };
+  const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text });
+  const wait = ms => new Promise(r => setTimeout(r, calm ? 0 : ms));
+  const later = (ms, f) => { clearTimeout(idle); if (!calm) idle = setTimeout(f, ms); };   // plays on by itself when nobody touches it
+  const shimi = async (text, id) => { const d = add(el('div', 'msg dots', '•••')); await wait(900); d.remove(); if (id !== run) return false; add(el('div', 'msg', text)); return true; };
+  const field = on => { amount.disabled = go.disabled = !on; amount.value = on ? nis(KINDS[k][6]) : ''; };
+
+  async function play() {
+    const id = ++run; clearTimeout(idle); chat.replaceChildren(); field(false);
+    const [, , what, when, where, who] = KINDS[k];
+    if (!await shimi(`היי, עבודה חדשה משימי 👇\n\nמה: ${what}\nמתי: ${when}\nאיפה: ${where}\nמי: מכינה, ${who}\nתשלום: שוטף+30, ישירות מהארגון`, id)) return;
+    const yes = add(el('button', 'wa-btn', 'מגיש הצעה')), no = add(el('button', 'wa-btn', 'לא הפעם'));
+    const tap = f => { clearTimeout(idle); yes.disabled = no.disabled = true; f(); };
+    yes.onclick = () => tap(async () => { add(el('div', 'msg me', 'מגיש הצעה')); if (!await shimi('מעולה! מה המחיר, כולל מע"מ?', id)) return; field(true); later(3500, () => go.click()); });
+    no.onclick = () => tap(async () => { add(el('div', 'msg me', 'לא הפעם')); if (await shimi('סבבה, תודה שענית מהר 🙏 נתראה בבקשה הבאה.', id)) join(); });
+    later(5500, () => yes.click());
+  }
+  const join = () => add(Object.assign(el('a', 'wa-btn join', 'להצטרף, 3 דקות'), { href: '#join' }));
+  $('s2').onsubmit = async e => {
+    e.preventDefault(); clearTimeout(idle); const id = run, n = Number(amount.value.replace(/\D/g, '')); if (!n) return amount.focus();
+    field(false); add(el('div', 'msg me', `${nis(n)} ₪, כולל ${KINDS[k][7]}`));
+    if (!await shimi(`קיבלתי, תודה! 🙏\nמחיר: ${nis(n)} ₪ כולל מע"מ\nאני חוזר אליך עם תשובה.`, id)) return;
+    await wait(1300); if (id !== run) return;
+    if (!await shimi(`ההצעה שלך נבחרה!\nעמלה לשימי: אין, כי זו העסקה הראשונה שלך דרכנו.\nמהעסקה הבאה היא 10%. על עבודה כזו זה ${nis(Math.round(n / 11.8))} ₪, רק אחרי שהכסף אצלך.`, id)) return;
+    join();
+  };
+  amount.onfocus = () => { clearTimeout(idle); amount.select(); };
+  $('again').onclick = play;
+
+  let mine = null;
+  const kind = key => { k = key; const cat = KINDS[k][0]; if (mine) mine.checked = false; mine = boxes.find(b => b.value === cat && !b.checked) ?? null; if (mine) mine.checked = true; needs(); play(); };
+  $('kind').replaceChildren(...Object.entries(KINDS).map(([key, v]) => new Option(v[1], key)));
+  $('kind').onchange = e => kind(e.target.value);
+  document.getElementById('cats').addEventListener('change', e => { if (e.target === mine) mine = null; needs(); });
+  const start = new URLSearchParams(location.search).get('c'); $('kind').value = Object.hasOwn(KINDS, start ?? '') ? start : 'medic'; kind($('kind').value);
+}
+</script>
+</body>
+</html>
