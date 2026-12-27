@@ -479,8 +479,19 @@ function supForm(s) {
 // The first message only asks: a one-time approach to a business may offer to send advertising, but not carry it
 // (חוק התקשורת 30א(ב), רע"א 1954/14 חזני נ' הנגבי, par. 16). So no link, no price and no word on what Shimi does here; those are in details().
 // Whoever doesn't answer in two days shows up under "לחזור היום" and gets a phone call, not a second message.
+// WhatsApp Web can't be reused from a link: its opener policy cuts the tab off, so every link is a new, slow tab. The desktop app
+// opens the chat in its own window. Whoever has it ticks the box once; the choice stays in this browser.
+const waApp = () => { try { return localStorage.getItem('shimi-wa-app') === '1'; } catch { return false; } };
+const waTo = (phone, text) => { const t = text ? encodeURIComponent(text) : '';
+  return waApp() ? `href="whatsapp://send?phone=${esc(phone)}${t && `&text=${t}`}"` : `target="_blank" rel="noopener" href="https://wa.me/${esc(phone)}${t && `?text=${t}`}"`; };
 const sender = s => s.owner === 'amit' ? 'עמית חן' : 'רז תלמי';
 function pitch(s) {
+  // Raz's decision, 27.12, knowing the risk (legal-checklist.md, section 8): from him the page goes straight in the first message. Amit's half stays as it was.
+  if (s.owner === 'raz') return `היי, אני רז. ניהלתי מכינה, ולפני כל טיול רדפתי אחרי חובש פנוי.
+אז הקמנו את שימי: מכינות ותנועות נוער שצריכות חובש או אמבולנס שולחות בקשה, והיא מגיעה אליך לוואטסאפ. אתה רק נותן מחיר.
+העבודה הראשונה בלי עמלה, אחר כך 10%, רק אחרי ששילמו לך.
+ההרשמה לוקחת 3 דקות: ${LANDING}
+לא רלוונטי? תגיד ולא אציק.`;
   // Google Maps names run long ("X - private ambulance in the north"): a greeting without a name reads better than one of those.
   const name = s.contact_name || (s.name?.length <= 25 && !/[-–(,]/.test(s.name) ? s.name : '');
   return `היי${name && ` ${name}`}, שמי ${sender(s)}, משימי. מצאתי את המספר שהעסק שלך פרסם ברשת.
@@ -524,9 +535,9 @@ function leads() {
     const state = due.includes(s) ? pill('לחזור היום', 'warn') : joined.includes(s) ? pill(SUP[s.status], 'ok') : !s.contacted_at ? pill('לשלוח היום', 'primary')
       : s.lead_grade ? pill(GRADE[s.lead_grade], { a: 'ok', b: 'primary' }[s.lead_grade]) : pill('מחכה לתשובה');
     const keen = ['a', 'b'].includes(s.lead_grade) && ['new', 'form_sent'].includes(s.status);   // answered yes or maybe, not signed up yet
-    const wa = !mobile(s) ? '' : keen ? `<a class="btn sm primary" data-act="details" data-id="${s.id}" target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone)}?text=${encodeURIComponent(details(s))}">לשלוח פרטים</a>`
-      : s.contacted_at || joined.includes(s) ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone)}">לשיחה בוואטסאפ</a>`
-      : `<a class="btn sm primary" data-act="sent" data-id="${s.id}" target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone)}?text=${encodeURIComponent(pitch(s))}">לשלוח בוואטסאפ</a>`;
+    const wa = !mobile(s) ? '' : keen ? `<a class="btn sm primary" data-act="details" data-id="${s.id}" ${waTo(s.phone, details(s))}>לשלוח פרטים</a>`
+      : s.contacted_at || joined.includes(s) ? `<a class="btn sm" ${waTo(s.phone)}>לשיחה בוואטסאפ</a>`
+      : `<a class="btn sm primary" data-act="sent" data-id="${s.id}" ${waTo(s.phone, pitch(s))}>לשלוח בוואטסאפ</a>`;
     return `<div class="li">
     <div class="row"><b>${esc(s.name)}</b>${state}${s.follow_up_on && !due.includes(s) ? pill(`לחזור ב-${dmy(s.follow_up_on)}`) : ''}
       <span class="muted small">${esc(s.regions.join(', '))}${s.contacted_at ? ` · פנייה ${ago(s.contacted_at)}` : ''}</span>
@@ -548,7 +559,8 @@ function leads() {
   return page('פניות', `${esc(NICHE)} · היום ${sent} מתוך ${target} · ${due.length} לחזור אליהם · ${waiting.length} מחכים לתשובה`, `
     <section><h2>הספקים שלי <span class="n">${rows.length}</span></h2>
       <details class="card" style="margin-bottom:12px"><summary>הנוסח שיוצא ממך</summary><div class="bubble" style="margin-top:10px">${esc(pitch(fresh[0] ?? { owner: mine, regions: ['דרום'] }))}</div>
-        <p class="muted small" style="margin-top:8px">נפתח בוואטסאפ מוכן, ואפשר לשנות לפני השליחה. ההודעה הראשונה רק מבקשת רשות, כי החוק לא מתיר לשלוח פרסומת בלי הסכמה. ענה "כן"? מסמנים ב"עדכון" תשובה א או ב, ומופיע הכפתור "לשלוח פרטים" עם ההסבר והקישור. פנייה אחת לכל ספק: מי שלא ענה תוך יומיים חוזר לראש הרשימה כ"לחזור היום", ומקבל טלפון, לא הודעה שנייה. כל מה שקרה עם ספק נכתב ב"עדכון" שלו.</p></details>
+        <p class="muted small" style="margin-top:8px">נפתח בוואטסאפ מוכן, ואפשר לשנות לפני השליחה. ${mine === 'raz' ? 'ההודעה הראשונה שלך כבר כוללת את הקישור לדף.' : 'ההודעה הראשונה רק מבקשת רשות, כי החוק לא מתיר לשלוח פרסומת בלי הסכמה.'} ענה "כן"? מסמנים ב"עדכון" תשובה א או ב, ומופיע הכפתור "לשלוח פרטים" עם ההסבר והקישור. פנייה אחת לכל ספק: מי שלא ענה תוך יומיים חוזר לראש הרשימה כ"לחזור היום", ומקבל טלפון, לא הודעה שנייה. כל מה שקרה עם ספק נכתב ב"עדכון" שלו.</p></details>
+      <label class="check small" style="margin-bottom:12px"><input type="checkbox" data-wa-app${waApp() ? ' checked' : ''}>לפתוח באפליקציית וואטסאפ שבמחשב, ולא בכרטיסייה חדשה. רק אם היא מותקנת</label>
       ${rows.length ? `<div class="card list">${rows.map(card).join('')}</div>` : empty('אין לך ספקים בנישה הזאת')}
       ${fresh.length > todays.length ? `<div class="row" style="margin-top:10px">${target < DAY_MAX ? `<button class="btn sm" data-act="more">עוד ${DAILY} היום</button>` : ''}<span class="muted small">${todays.length ? '' : 'סיימת את של היום. '}${fresh.length - todays.length} בתור · עד ${DAY_MAX} ביום</span></div>` : ''}</section>
     <section><h2>איפה עומדים</h2>
@@ -828,6 +840,7 @@ document.addEventListener('input', e => {
 
 document.addEventListener('change', e => {
   if (e.target.matches('[data-toggle]')) e.target.form.querySelector('[data-new-org]').hidden = !!e.target.value;
+  if (e.target.matches('[data-wa-app]')) { try { localStorage.setItem('shimi-wa-app', e.target.checked ? '1' : ''); } catch {} render(); }
   if (e.target.dataset.plan) act('save_plan', { id: e.target.dataset.plan, status: e.target.value });
 });
 
